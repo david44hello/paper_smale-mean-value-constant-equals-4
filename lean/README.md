@@ -28,16 +28,18 @@ The paper defines K(d) in its own normalization: p of degree d >= 2 with p(0) = 
    theorem thm_1_1 : Tendsto KdGen atTop (𝓝 ((4 : ℝ) : EReal)) ∧ KstarGen = ((4 : ℝ) : EReal)
    ```
 
+For the degreewise bounds in the short abstract, [`Smale.Koebe.Kd_le_four`](Smale/Proofs/CFLBound.lean#L374) proves K(d) ≤ 4 and [`Smale.P030.Kd_lt_four`](Smale/P030/Contract.lean#L427) proves K(d) < 4 for d ≥ 2. [`Smale.P030.Rows.KdGen_eq_Kd`](Smale/P030/Rows/Thm11.lean#L66) identifies this normalized K(d) with the paper’s K(d) in Theorem 1.1, so no finite degree attains the supremum.
+
 ## Taken as given
 
 Nothing beyond Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The proof has no `sorry` and adds no axiom. `Challenge.lean` restates the three theorems with their proofs left open (`sorry`), as the Palomar registry asks; it is not part of the proof. The upper bound K* <= 4 (Smale's theorem) is proved here too, not assumed.
 
-## How to check
+## How to verify
 
 You need `elan`. The toolchain is fixed in `lean-toolchain` (Lean v4.35.0), and Mathlib is fixed at v4.35.0 in `lake-manifest.json`.
 
 ```
-git clone --branch v2.71 https://github.com/david44hello/paper_smale-mean-value-constant-equals-4
+git clone --branch v3.10 https://github.com/david44hello/paper_smale-mean-value-constant-equals-4
 cd paper_smale-mean-value-constant-equals-4/lean
 lake exe cache get
 lake build

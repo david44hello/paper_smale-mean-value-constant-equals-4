@@ -44,7 +44,7 @@ sources:
     type: "paper"
     location: "Zenodo (all versions); also Hexagon, https://hexagonmath.org/2611.00282"
     relationship: "formalizes"
-    note: "Theorem 1.1 of version 2.70, K* = lim K(d) = 4, is the formalized statement."
+    note: "Theorem 1.1 of version 3.10, K* = lim K(d) = 4, is the formalized statement."
     license: "All rights reserved (Zenodo record); CC BY-SA 4.0 (Hexagon copy)"
     author_endorsement: "participated"
   - title: "The fundamental theorem of algebra and complexity theory"
@@ -173,7 +173,7 @@ review:
 alignment:
   namespace: "Smale"
   statements:
-    - source: "Theorem 1.1 of the paper (version 2.70), in the paper's normalization p'(0) != 0"
+    - source: "Theorem 1.1 of the paper (version 3.10), in the paper's normalization p'(0) != 0"
       lean: "Smale.P030.Rows.thm_1_1"
       module: "Smale.P030.Rows.Thm11"
       status: "proved"
