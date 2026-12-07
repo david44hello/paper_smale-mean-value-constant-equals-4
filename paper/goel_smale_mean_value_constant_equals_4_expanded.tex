@@ -1,0 +1,1565 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\definecolor{unknownK}{gray}{0.92}
+\definecolor{ruledBefore}{RGB}{236,170,166}
+\definecolor{ruledNow}{RGB}{194,44,40}
+\definecolor{holdsK}{RGB}{32,215,72}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Expanded Version of "Smale's mean value constant (1981) equals 4"},pdfauthor={Dave Goel}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title{Expanded Version of ``Smale's mean value constant (1981) equals 4''}
+\author{Dave Goel}
+\gdef\fnone{\raggedright Theorem~\ref{thm:main} is proved in Lean~4 from Lean's three standard axioms alone, checked with \texttt{lake~comparator} using nanoda, and registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1} with Lean source: \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean}\spacefactor=3000 }
+\skip\footins=7pt plus 11pt minus 3pt
+
+\begin{document}
+
+\maketitle\footnotetext[1]{\fnone}
+\vspace{-10pt}
+
+\begin{center}
+\footnotesize First version: November 6, 2026. This version (3.20): December 7, 2026.
+\end{center}
+
+\begin{center}
+\footnotesize\textbf{NOTE:} This is an expanded version of the more focused article~\cite{Gshort}: \url{https://hexagonmath.org/2611.00282}
+\end{center}
+\vspace{-2pt}
+
+\begin{abstract}
+For a complex polynomial $p$ of degree $d\ge 2$ with $p(0)=0$ and $p'(0)\ne 0$, let $S(p)$ be the minimum of $|p(c)/(c\,p'(0))|$ over the critical points $c$ of $p$, and let $K(d)$ be the supremum of $S(p)$ over all such $p$ of degree $d$. In 1981 Smale proved that $K(d)\le 4$ for every $d$, and asked whether $4$ can be replaced by $1$. We prove that Smale's mean value constant $\sup_dK(d)$ equals $4$ and that $K(d)\to4$ as $d\to\infty$, combining a reduction due to Jatar and Ng with an explicit construction. Each $K(d)$ is known to be below $4$, so the supremum is not attained.
+We give three further proofs: by a variant of the main construction in which part of the boundary of an auxiliary domain is a level curve of an entire function; by a Riemann map onto a domain with thin hairs; and by a Riemann surface whose conformal radius at its base point is near~$1$. We also include a complete proof of the known fact that $K(d)$ does not decrease. The main result is verified in Lean.\footnotemark[1]\par\vspace{-3pt}
+\end{abstract}
+
+\section{Introduction}
+
+Let $p$ be a complex polynomial of degree $d\ge 2$ with $p(0)=0$ and $p'(0)\neq 0$. A \emph{critical point} of $p$ is a zero of $p'$; since $p'(0)\ne0$, no critical point is $0$. Compare, at each critical point $c$, the slope $p(c)/c$ of the chord from $0$ to $c$ with the slope $p'(0)$ at $0$, and put
+\[
+S(p):=\min_{p'(c)=0}\left|\frac{p(c)}{c\,p'(0)}\right| .
+\]
+Any point where the derivative does not vanish can be moved to $0$ by a translation, and subtracting a constant then gives $p(0)=0$, so the normalization loses nothing. Smale's mean value theorem \cite{Smale1981} says that $S(p)\le 4$ for every such $p$. For $d\ge 2$ let
+\[
+K(d):=\sup\{S(p):\deg p=d\},\qquad K^*:=\sup_{d\ge 2}K(d).
+\]
+Thus $K(d)$ is the best constant in Smale's theorem for degree $d$, and $K^*$, \emph{Smale's mean value constant}, is the best constant for all degrees. Jatar and Ng \cite{JatarNg} call it $M$. The polynomial $z+z^d$ has $S=1-1/d$, so $K^*\ge 1$, and Smale asked whether $K^*=1$ \cite[Part~III, Problem~1E, p.~33]{Smale1981} (see also \cite{Smale2000}). Smale listed this question again, as Add.~1 (Mean Value Problem), in the addenda to the second version of \emph{Mathematical problems for the next century}~\cite[p.~21]{Smale1998}; more recently, it appeared as Problem~6.23 in the problem list of Georgiev, G\'omez-Serrano, Tao, and Wagner~\cite{GGTW2025}. Moreover $K(d)$ does not decrease with $d$ \cite{Crane2006}; Appendix~\ref{app:monotone} gives a full proof. The idea is that adding $\varepsilon z^{d+1}$ to $p$, with $\varepsilon$ small, moves the old critical points and the quotients $|p(c)/(c\,p'(0))|$ there only slightly, and creates one new critical point, of modulus of order $1/\varepsilon$, where this quotient is large. So $\lim_d K(d)$ exists and equals $K^*$.
+
+\begin{theorem}\label{thm:main}
+$\displaystyle K^*=\lim_{d\to\infty}K(d)=4$.
+\end{theorem}
+
+So for every number $a<4$ there is a polynomial with $|p(c)/(c\,p'(0))|>a$ at \emph{every} critical point~$c$.
+
+The proof is not effective: for a given $a<4$ it gives no bound on the least $d$ with $K(d)>a$. The supremum is not attained: $K(d)\le 4^{(d-2)/(d-1)}<4$ \cite{BeardonMindaNg}, and $K(d)<4-2.263/\sqrt d$ for $d\ge 8$ \cite{Crane2007}.
+
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\small]
+
+\begin{scope}[shift={(0.05, 6.12)}]
+  \draw[fill=ruledBefore, draw=black!50, thin] (-2.75, -0.13) rectangle (-2.42, 0.13);
+  \node[anchor=west, font=\scriptsize] at (-2.33, 0.0) {Ruled out at prior stages};
+
+  \draw[fill=ruledNow, draw=black!70, thin] (1.35, -0.13) rectangle (1.68, 0.13);
+  \node[anchor=west, font=\scriptsize] at (1.77, 0.0) {Ruled out at this stage};
+
+  \draw[fill=unknownK, draw=black!50, thin] (5.25, -0.13) rectangle (5.58, 0.13);
+  \node[anchor=west, font=\scriptsize] at (5.67, 0.0) {Not ruled out};
+
+  \node[star, star points=5, star point ratio=2.25, fill=holdsK, draw=black, line width=0.65pt, inner sep=1.9pt] at (7.95, 0.0) {};
+  \node[anchor=west, font=\scriptsize] at (8.22, 0.0) {Proved exact value ($K^*=4$)};
+\end{scope}
+
+\begin{scope}[x=2.42cm, y=1.0cm]
+
+\fill[ruledNow]  (0.50, 4.45) rectangle (1.00, 5.20);
+\fill[unknownK]  (1.00, 4.45) rectangle (4.00, 5.20);
+\fill[ruledNow]  (4.00, 4.45) rectangle (4.50, 5.20);
+\draw[line width=0.6pt] (0.50, 4.45) rectangle (4.50, 5.20);
+\node[left, align=right, inner sep=8pt] at (0.50, 4.825) {\textbf{(a) Smale 1981} \cite{Smale1981}};
+\node[font=\scriptsize\bfseries, text=white] at (0.75, 4.825) {$<\!1$};
+\node[font=\scriptsize\bfseries, text=white] at (4.25, 4.825) {$>\!4$};
+\node[text=black!85] at (2.50, 4.825) {Not ruled out:\quad $1 \le K^* \le 4$};
+\node[above right, inner sep=2pt, font=\footnotesize] at (1.04, 5.28) {Smale's conjecture $K^*=1$};
+
+\fill[ruledBefore] (0.50, 3.05) rectangle (1.00, 3.80);
+\fill[ruledNow]    (1.00, 3.05) rectangle (1.1018586, 3.80);
+\fill[unknownK]    (1.1018586, 3.05) rectangle (4.00, 3.80);
+\fill[ruledBefore] (4.00, 3.05) rectangle (4.50, 3.80);
+\draw[line width=0.45pt, black!70] (1.1018586, 3.05) -- (1.1018586, 3.80);
+\draw[line width=0.6pt] (0.50, 3.05) rectangle (4.50, 3.80);
+\node[left, align=right, inner sep=8pt] at (0.50, 3.425) {\textbf{(b) Oct.\ 2026} \cite{LeanMVP,AdamczewskiColbrook,JatarNg}\\[-1pt]\scriptsize Adamczewski--Colbrook;\\[-1pt]\scriptsize Jatar--Ng};
+\node[text=black!85] at (2.55, 3.425) {$1.1018 < K^* \le 4$};
+\draw[->, >=stealth, line width=0.65pt, ruledNow] (1.30, 4.02) -- (1.06, 3.82);
+\node[anchor=west, font=\scriptsize, inner sep=1pt] at (1.33, 4.04) {$K^*=1$ disproved \cite{LeanMVP,AdamczewskiColbrook}; $K^*>1.1018$ \cite{JatarNg}};
+
+\fill[ruledBefore] (0.50, 1.65) rectangle (1.1018586, 2.40);
+\fill[ruledNow]    (1.1018586, 1.65) rectangle (1.1559837, 2.40);
+\fill[unknownK]    (1.1559837, 1.65) rectangle (4.00, 2.40);
+\fill[ruledBefore] (4.00, 1.65) rectangle (4.50, 2.40);
+\draw[line width=0.45pt, black!70] (1.1559837, 1.65) -- (1.1559837, 2.40);
+\draw[line width=0.6pt] (0.50, 1.65) rectangle (4.50, 2.40);
+\node[left, align=right, inner sep=8pt] at (0.50, 2.025) {\textbf{(c) Goel 2026} \cite{Goel1159}};
+\node[text=black!85] at (2.58, 2.025) {$1.1559 < K^* \le 4$};
+\draw[->, >=stealth, line width=0.65pt, ruledNow] (1.36, 2.62) -- (1.135, 2.42);
+\node[anchor=west, font=\scriptsize, inner sep=1pt] at (1.39, 2.64) {Extended to $K^*>1.1559$ \cite{Goel1159}};
+
+\fill[ruledBefore] (0.50, 0.25) rectangle (1.1559837, 1.00);
+\fill[ruledNow]    (1.1559837, 0.25) rectangle (4.00, 1.00);
+\fill[ruledBefore] (4.00, 0.25) rectangle (4.50, 1.00);
+\draw[line width=0.6pt] (0.50, 0.25) rectangle (4.50, 1.00);
+\node[left, align=right, inner sep=8pt] at (0.50, 0.625) {\textbf{(d) This paper}\\[-1pt]\scriptsize Theorem~\ref{thm:main}};
+\node[font=\footnotesize\bfseries, text=white] at (2.48, 0.625) {All remaining values $< 4$ ruled out};
+
+\draw[line width=1.8pt, black] (1.00, -0.20) -- (1.00, 5.26);
+\draw[line width=1.8pt, black] (4.00, -0.20) -- (4.00, 5.26);
+
+\filldraw[fill=white, draw=black, line width=0.9pt] (1.00, 4.825) circle (4.0pt);
+
+\node[star, star points=5, star point ratio=2.25, fill=white, draw=white, line width=2.0pt, inner sep=4.0pt] at (4.00, 0.625) {};
+\node[star, star points=5, star point ratio=2.25, fill=holdsK, draw=black, line width=0.9pt, inner sep=3.4pt] at (4.00, 0.625) {};
+\node[anchor=west, align=left, font=\small\bfseries, text=black] at (4.55, 0.625) {$K^*=4$\\[-1pt]\scriptsize(exact)};
+
+\draw[line width=0.6pt] (0.50, -0.20) -- (4.50, -0.20);
+\foreach \k in {1,2,3,4} {
+  \draw[line width=0.6pt] (\k, -0.12) -- (\k, -0.28) node[below, font=\small] {$\k$};
+}
+\node[below, font=\footnotesize, text=black!80] at (2.50, -0.68) {Value of Smale's mean value constant $K^* := \sup_{d\ge 2} K(d)$ (to scale)};
+\end{scope}
+
+\end{tikzpicture}
+\caption{History of bounds on Smale's mean value constant $K^*$, to scale. Bold red marks values newly ruled out at each stage, pale red marks values already ruled out earlier, and light grey marks the remaining open interval; the heavy black bars mark Smale's 1981 interval $1\le K^*\le 4$. Smale conjectured $K^*=1$ (white dot), which was disproved in 2026 \cite{LeanMVP, AdamczewskiColbrook}, with lower bounds improved to $1.1018$ \cite{JatarNg} and $1.1559$ \cite{Goel1159}. Theorem~\ref{thm:main} rules out the entire remaining open interval below~$4$, pinning $K^*$ to the single exact value~$4$ (green star).}
+\label{fig:result}
+\end{figure}
+
+\begin{table}[t!]
+\centering
+\caption{Summary of results on Smale's mean value constant: prior state of knowledge (left) versus this paper (right). Here $g$ is any bounded univalent function on $\D$ with $g(0)=0$, $g'(0)=1$, and unrestricted limit $g(1)$ at~$1$; the constants $A,M,B,B_1$ are those of \cite{JatarNg}.}
+\label{tab:before-after}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity / question & Before this paper & After (this paper) \\
+\midrule
+Smale's constant $K^*$ & $1.1559 < K^* \le 4$ \cite{Goel1159,Smale1981} & $K^* = \lim_{d\to\infty} K(d) = 4$ (Theorem~\ref{thm:main}) \\
+Univalent lower bound & Specific examples ($>1.1018$ \cite{JatarNg}; $>1.1559$ \cite{Goel1159}) & $K^* \ge 1/|g(1)|$ (Theorem~\ref{thm:general}) \\
+Jatar--Ng constant $A$ & $A = M = K^*$; open if $A$ gives larger bound \cite{JatarNg} & $A = M = K^* = 4$ (Theorem~\ref{thm:main}) \\
+Blaschke constant $B$ & $B_1 < \sqrt{7/5}$, $B = M$; open if $B_1=B$ \cite{JatarNg} & $B = 4$, hence $B_1 < B$ (Section~\ref{sec:discussion}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Notation}
+$\D$ is the open unit disc and $\T$ the unit circle. A \emph{Jordan domain} is a bounded domain whose boundary is a Jordan curve, and it is \emph{analytic} if that curve is analytic. A function is \emph{univalent} if it is holomorphic and injective. Koebe's quarter theorem says that if $g$ is univalent on $\D$ and $g(0)=0$, then $g(\D)$ contains the disc of radius $|g'(0)|/4$ about $0$; the growth theorem gives the lower bound $|g(t)|\ge|g'(0)|\,|t|/(1+|t|)^2$ on $\D$. The \emph{Koebe function} $k(t)=t/(1+t)^2$ is univalent on $\D$ and maps it onto $\C\setminus[1/4,\infty)$. The boundary point of $k(\D)$ nearest $0$ is $1/4=\lim_{t\to1}k(t)$.
+
+\subsection*{Earlier work}
+Theorem~\ref{thm:main} settles the exact value $K^*=4$ across all degrees, closing the unresolved interval $(1.1559,4]$ and answering the questions of Jatar and Ng \cite[Section~9]{JatarNg} whether $M=4$, whether their Blaschke constants satisfy $B_1=B$ (Section~\ref{sec:discussion}), and whether ``one can get a larger lower bound of $M$ through $A$'' (where $A$ is the supremum defined below; see Figure~\ref{fig:result} and Table~\ref{tab:before-after}). In 2026, Smale's conjecture $K^*=1$ was disproved \cite{LeanMVP, AdamczewskiColbrook}, Jatar and Ng proved $K^*>1.1018$ \cite{JatarNg}, and the author proved $K^*>1.1559$ \cite{Goel1159}.
+
+Our proof rests on a reduction due to Jatar and Ng \cite[Proposition~4.3, Theorem~4.4]{JatarNg} (Proposition~\ref{prop:bridge} below). The reduction replaces polynomials by functions with nonvanishing derivative near the closure of a domain; it goes back to the construction of \cite{LeanMVP, AdamczewskiColbrook} (see \cite[Proposition~6.4]{AdamczewskiColbrook}). Jatar and Ng show that $K^*$ equals the supremum $A$ of $\inf_{\partial\Omega}|f(z)/z|$ over such functions $f$ on analytic Jordan domains $\Omega\ni0$, normalized by $f(0)=0$ and $f'(0)=1$; in their notation our construction yields $A\ge4$, hence $A=M=4$. Theorem~5.1 of \cite{JatarNg} shows that a different constant, the one in Smale's Problem~1A, equals~$4$; see Remark~\ref{rem:names}.
+
+\subsection*{The idea of the proof}
+By Proposition~\ref{prop:bridge}, it is enough to find, for each $a<4$, an analytic Jordan domain $\Omega\ni 0$ and a function $f$, holomorphic near $\overline\Omega$, with $f(0)=0$, $f'(0)=1$ and $f'\ne 0$ on $\overline\Omega$ such that $|f(z)/z|>a$ on $\partial\Omega$. For $a>1$ the function $f$ must have zeros other than $0$ on $\overline\Omega$, so it is not injective (Remark~\ref{rem:noninj}). We look for $f$ of the form $f=(W'(0)/F'(0))\,F\circ W^{-1}$, where $W$ is univalent on $\D$ with $W(0)=0$ and $\Omega=W(\rho\D)$ for some $\rho<1$ close to $1$. If $t_0$ is a point of the circle $\rho\T$ where $|F|$ is least, then the value of $|f(z)/z|$ at $z=W(t_0)$ is
+\[
+\frac{|F(t_0)|}{|F'(0)|}\cdot\frac{|W'(0)|}{|W(t_0)|}.
+\]
+The first factor is at most $\rho$, by Schwarz's lemma: the branch of $F^{-1}$ with value $0$ at $0$ extends to the disc $\{|v|<|F(t_0)|\}$ with values in $\rho\D$ (by analytic continuation of the inverse branch, using $F'\ne0$; see Remark~\ref{rem:why4}), so $|F(t_0)|\le\rho|F'(0)|$. The second is at most $(1+\rho)^2/\rho$, by Koebe's growth theorem. So this value is at most $(1+\rho)^2<4$. Our construction makes both bounds nearly sharp at the same point; this is possible because $F$ and $W$ can be chosen separately. The only link between them is a set of $n$ points of $\T$, the $n$-th roots $b_1,\dots,b_n$ of $-1$: near them $|F|$ dips, and there $|W|$ must be close to its smallest possible size.
+
+We take $W=g\circ\phi-g(\phi(0))$, where $g$ is a function close to the Koebe function and $\phi$ is an explicit univalent self-map of $\D$, with $\phi(0)$ close to $0$ and $\phi'(0)$ close to $1$, whose limit at \emph{each} of the points $b_j$ is the single point $1$. The image $\phi(\D)$ is the disc with $n$ thin walls removed, and the channels between the walls all lead to the point $1$. Since $g$ sends $1$ to the boundary point nearest $0$, the second factor is close to $4$ at each $b_j$. We construct $F$ with $F'(0)$ close to $1$ and with $|F|$ large near the whole circle, except near the points $b_j$, where $|F|$ drops to about $1$. Away from these points $|F|$ is so large that $|f(z)/z|$ is large. Our function $F$ is built from an entire function $E$ with $E'(\xi)=\exp(\xi^n)(1-\xi^n/c_{\sigma})$, where $c_{\sigma}$ is a large constant (Section~\ref{sec:F}). Figure~\ref{fig:scheme} shows the two pieces.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+\begin{scope}[xshift=-3.6cm]
+\draw (0,0) circle (1.7);
+\foreach \ang in {36,108,180,252,324} {
+  \draw[line width=2.4pt] (\ang-5:1.7) arc (\ang-5:\ang+5:1.7);
+}
+\node at (36:1.95) {\small $b_1$};
+\node at (0,0.25) {$\D$};
+\fill (0,0) circle (1.2pt) node[below] {$0$};
+\node at (0,-2.25) {\small $|F|$ dips to about $1$ near the $b_j$};
+\end{scope}
+\draw[->] (-1.2,0) -- (-0.1,0) node[midway,above] {\small $\phi$};
+\begin{scope}[xshift=2.2cm]
+\fill[black!10] (0,0) circle (1.7);
+\draw (0,0) circle (1.7);
+\draw[line width=0.7pt] plot[smooth] coordinates {(1.698,0.057) (1.696,0.087) (1.691,0.134) (1.68,0.204) (1.652,0.31) (1.59,0.462) (1.458,0.663) (1.24,0.858)};
+\draw[line width=0.7pt] plot[smooth] coordinates {(1.699,0.057) (1.697,0.087) (1.692,0.134) (1.681,0.205) (1.656,0.311) (1.598,0.466) (1.473,0.675) (1.229,0.912) (0.834,1.09) (0.359,1.096) (-0.044,0.927) (-0.121,0.87)};
+\draw[line width=0.7pt] plot[smooth] coordinates {(1.699,0.057) (1.697,0.087) (1.693,0.134) (1.683,0.205) (1.659,0.312) (1.606,0.47) (1.489,0.687) (1.253,0.945) (0.854,1.163) (0.341,1.215) (-0.129,1.063) (-0.441,0.809) (-0.607,0.566) (-0.686,0.38) (-0.733,0.177) (-0.746,0.0)};
+\draw[line width=0.7pt] plot[smooth] coordinates {(1.699,0.057) (1.697,0.087) (1.693,0.134) (1.684,0.205) (1.663,0.313) (1.614,0.473) (1.506,0.697) (1.282,0.977) (0.883,1.24) (0.332,1.349) (-0.212,1.226) (-0.599,0.958) (-0.814,0.681) (-0.918,0.46) (-0.981,0.216) (-0.998,-0.04) (-0.966,-0.294) (-0.889,-0.532) (-0.775,-0.744) (-0.617,-0.94) (-0.376,-1.137) (-0.325,-1.168)};
+\draw[line width=0.7pt] plot[smooth] coordinates {(1.699,0.057) (1.697,0.087) (1.694,0.134) (1.686,0.205) (1.667,0.314) (1.623,0.476) (1.523,0.707) (1.313,1.007) (0.921,1.318) (0.338,1.498) (-0.291,1.423) (-0.775,1.15) (-1.057,0.833) (-1.198,0.567) (-1.285,0.268) (-1.308,-0.05) (-1.264,-0.364) (-1.159,-0.655) (-1.005,-0.907) (-0.798,-1.13) (-0.491,-1.338) (-0.091,-1.477) (0.356,-1.496) (0.777,-1.388) (1.112,-1.193) (1.343,-0.973)};
+\fill (1.7,0) circle (1.4pt) node[right] {\small $1$};
+\fill (0,0) circle (1.2pt) node[below] {$0$};
+\node at (0,-2.25) {\small $\phi(\D)$, with its walls};
+\end{scope}
+\end{tikzpicture}
+\caption{The construction for $n=5$, not to scale; the walls are drawn far apart. On the left is the unit disc; the thick arcs mark the neighbourhoods of the points $b_j$. On the right is $\phi(\D)$, the disc minus $5$ arcs of circles tangent to $\T$ at the point~$1$. The map $\phi$ sends points near each $b_j$ into a channel between neighbouring walls, or between the outermost wall and $\T$, close to the point $1$. The function $g$, close to the Koebe function, then sends the point $1$ to the boundary point nearest $0$.}
+\label{fig:scheme}
+\end{figure}
+
+The main step is the following theorem, which we prove in Section~\ref{sec:proof}. For a function $g$ on $\D$ we write $g(1):=\lim_{t\to1,\,t\in\D}g(t)$, when this limit exists. We need the unrestricted limit, not only the radial or nontangential one, because $\phi(t)$ tends to $1$ tangentially to $\T$ as $t\to b_j$.
+
+\begin{theorem}\label{thm:general}
+Let $g$ be a bounded univalent function on $\D$ with $g(0)=0$ and $g'(0)=1$, and suppose that $g$ has a limit $g(1)$ at the point $1$. Then $K^*\ge 1/|g(1)|$.
+\end{theorem}
+
+The point $g(1)$ is not in $g(\D)$, since $g$ is open and injective, so it lies on $\partial g(\D)$; hence $|g(1)|\ge1/4$ by Koebe's theorem, and the lower bound $1/|g(1)|$ never exceeds $4$. Theorem~\ref{thm:general} has the following consequence for Jordan domains; Section~\ref{sec:hairs} gives a direct proof of it. \begin{corollary}\label{cor:jordan} Let $U$ be a bounded Jordan domain with $0\in U$, and let $G\colon\D\to U$ be conformal with $G(0)=0$. Then $K^*\ge|G'(0)|/\dist(0,\partial U)$. \end{corollary} \begin{proof} By Carath\'eodory's theorem, $G$ extends to a homeomorphism of $\overline\D$ onto $\overline U$. Take $t_*\in\T$ with $|G(t_*)|=\dist(0,\partial U)$. The function $g(t):=G(t_*t)/(t_*G'(0))$ is bounded and univalent on $\D$, with $g(0)=0$, $g'(0)=1$ and the limit $g(1)=G(t_*)/(t_*G'(0))$ at $1$. Theorem~\ref{thm:general} gives $K^*\ge1/|g(1)|=|G'(0)|/\dist(0,\partial U)$. \end{proof}
+
+Sections~1--6 of this paper are those of \cite{Gshort}, with Corollary~\ref{cor:jordan} added. Sections~\ref{x:lc-sec}--\ref{sec:surface} give three further proofs of Theorem~\ref{thm:main}, Appendix~\ref{app:monotone} gives a full proof that $K(d)$ does not decrease, and Appendix~\ref{app:rate} gives a rate for the convergence of the conformal radius in Lemma~\ref{x:sf-radius}; the proofs do not need this rate.
+
+\section{From polynomials to pairs of functions on the disc}
+
+The following proposition is due to Jatar and Ng \cite[Proposition~4.3]{JatarNg}. For completeness we include the proof.
+
+\begin{proposition}\label{prop:bridge}
+Let $\Omega$ be an analytic Jordan domain with $0\in\Omega$. Let $f$ be holomorphic on a neighbourhood of $\overline\Omega$, with $f(0)=0$, $f'(0)=1$ and $f'\neq 0$ on $\overline\Omega$. If $a>0$ and $|f(z)/z|>a$ on $\partial\Omega$, then $K^*>a$.
+\end{proposition}
+
+The proof uses the following form of Hilbert's lemniscate theorem \cite{Hilbert,NagyTotik}.
+
+\begin{lemma}\label{lem:lemniscate}
+In a closed topological annulus there is a nonconstant polynomial $q$ such that the whole set $\{|q|=1\}$ is an analytic Jordan curve in the interior of the annulus, separating its two boundary components. For such a $q$, $|q|<1$ inside this curve and $|q|>1$ outside it, and all zeros and all critical points of $q$ lie inside it.
+\end{lemma}
+
+\begin{proof}
+We derive this single-curve form from the classical proof. Take an analytic Jordan curve in the interior of the annulus that separates its boundary components, and let $X$ be the closed region bounded by this curve. Let $G_X$ be the Green function of $\C\setminus X$ with pole at $\infty$; it has no critical point, since the complement of $X$ in the Riemann sphere is simply connected, so that $G_X$ is the logarithm of the modulus of a conformal map of $\C\setminus X$ onto $\{|w|>1\}$. Fix $\gamma>0$ so small that the set $\{0<G_X\le2\gamma\}$ lies in the interior of the annulus. Let $Q_j$ be a monic Fekete polynomial of degree $j$ of $X$, and put $q_j:=(e^{\gamma}\operatorname{cap}X)^{-j}Q_j$, where $\operatorname{cap}X$ is the capacity of $X$. Put $u_j:=j^{-1}\log|q_j|-(G_X-\gamma)=j^{-1}\log|Q_j|-\log\operatorname{cap}X-G_X$. The zeros of $Q_j$ (the Fekete points) lie on $\partial X$, so each $u_j$ is harmonic on $\C\setminus X$; it extends harmonically to $\infty$ with $u_j(\infty)=0$, since $Q_j$ is monic and $G_X(z)=\log|z|-\log\operatorname{cap}X+o(1)$. By the Bernstein--Walsh inequality, $u_j\le\varepsilon_j:=j^{-1}\log\|Q_j\|_X-\log\operatorname{cap}X$ on $\C\setminus X$, and $\varepsilon_j\to0$ \cite[Theorems~5.5.2, 5.5.4 and~5.5.7]{Ransford}. So $\varepsilon_j-u_j$ is a nonnegative harmonic function on $(\C\setminus X)\cup\{\infty\}$ with value $\varepsilon_j$ at $\infty$, and Harnack's inequality on the compact set $\{G_X\ge\gamma/4\}\cup\{\infty\}$ gives $0\le\varepsilon_j-u_j\le V_0\varepsilon_j$ there, with $V_0$ independent of $j$. Hence $u_j\to0$ uniformly on $\{G_X\ge\gamma/4\}$, including near $\infty$, and, by the interior estimates for harmonic functions, its first derivatives tend to $0$ uniformly on $\{\gamma/2\le G_X\le2\gamma\}$. Consider three regions, for large $j$.
+\begin{itemize}
+\item On the collar $\{\gamma/2\le G_X\le2\gamma\}$ the gradient of $G_X$ does not vanish. The gradient lines of $G_X$ make the collar a product of $\{G_X=\gamma\}$ with an interval. Along each of them, parametrized by arc length, $j^{-1}\log|q_j|$ increases (its derivative tends to $|\nabla G_X|>0$, uniformly on the compact collar) from about $-\gamma/2$ to about $\gamma$, so it vanishes exactly once. Hence $\{|q_j|=1\}$ meets the collar in a graph over $\{G_X=\gamma\}$ along the gradient lines, that is, in one Jordan curve close to $\{G_X=\gamma\}$; it is analytic, since $q_j\ne0$ and $\nabla\log|q_j|\ne0$ in the collar.
+\item On $\{G_X\ge2\gamma\}$, up to $\infty$, we have $j^{-1}\log|q_j|\ge\gamma/2$, so $|q_j|>1$.
+\item On $\{G_X\le\gamma/2\}$, which contains $X$, the Bernstein--Walsh inequality $|Q_j|\le\|Q_j\|_X\,e^{jG_X}$ \cite[Theorem~5.5.7(a)]{Ransford} and $\|Q_j\|_X^{1/j}\to\operatorname{cap}X$ \cite[Theorems~5.5.2 and~5.5.4]{Ransford} give $|q_j|<1$.
+\end{itemize}
+So $q:=q_j$ has the required property.
+
+For such a $q$, $|q|<1$ inside this curve and $|q|>1$ outside it, by the maximum principle and connectedness. Since $|q|>1$ outside the curve, all $\deg q$ zeros of $q$ lie inside it; so $q$ maps the inside of the curve onto $\D$ as a proper map of degree $\deg q$, and by the Riemann--Hurwitz formula it has $\deg q-1$ critical points there, and these are all of them.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:bridge}]
+\emph{Step 1: a polynomial close to $f$.} By continuity we can find $h>0$ and the closure $N$ of a Jordan domain, with $\overline\Omega\subset\operatorname{int}N$, such that $f$ is holomorphic near $N$, $f'\ne 0$ on $N$, and $|f(z)/z|>a+2h$ on $N\setminus\Omega$. Since $\C\setminus N$ is connected, Runge's theorem gives polynomials converging to $f$ uniformly near $N$, and by Cauchy's estimates their derivatives converge on $N$. Subtracting the constant term, we obtain a polynomial $p$ with $p(0)=0$, with $p'\neq0$ on $N$, with $|p(z)/z|>a+h$ on $N\setminus\Omega$, and with $|p'(0)|<(a+h)/(a+h/2)$.
+
+\emph{Step 2: a lemniscate.} Apply Lemma~\ref{lem:lemniscate} to the closed annulus $N\setminus\Omega$. We obtain a polynomial $q$ whose lemniscate $\{|q|=1\}$ is a Jordan curve in the interior of this annulus. Then $\overline\Omega$ lies inside the curve, so $|q|<1$ on $\overline\Omega$. Moreover $zq'(z)\neq 0$ on the curve and outside it, because $0$ and all critical points of $q$ lie inside. Fix $\nu\in(0,1)$ so small that the compact set $A_\nu:=\{1-\nu\le|q|\le 1+\nu\}$ lies in $\operatorname{int}N\setminus\overline\Omega$, and so that $\{|q|<1-\nu\}$ contains $\overline\Omega$ and every critical point of $q$.
+
+\emph{Step 3: the polynomials $H_m$.} Let $H_m:=p+zq^m$, a polynomial of degree $m\deg q+1$ once $m$ is large. Then $H_m(0)=0$, and
+\[
+H_m'=p'+q^{m-1}\,(q+mzq').
+\]
+We show that for all large $m$ every critical point of $H_m$ lies in $A_\nu$.
+
+(i) On $\{|q|\le 1-\nu\}$, a compact subset of $N$, we have $m|q|^{m-1}\to 0$ uniformly, so $H_m'\to p'$ uniformly. Since $p'\neq 0$ on $N$, the polynomial $H_m$ has no critical point there.
+
+(ii) On $\{|q|\ge 1+\nu\}$ the polynomial $zq'$ has no zero, and it has the same degree as $q$. Hence there are positive constants $V_1,V_2,V_3$ with $|zq'|\ge V_1(1+|z|)^{\deg q}$, with $|q|\ge V_2(1+|z|)^{\deg q}$ and with $|q/(zq')|\le V_3$ on this set. So $|q+mzq'|\ge (m/2)|zq'|$ for large $m$. Let $d_1:=\deg p'$, so that $|p'|\le V_4(1+|z|)^{d_1}$ on this set for some $V_4$, and let $m-1\ge d_1$. Since $|q|\ge1+\nu$ there, $|q|^{m-1}\ge(1+\nu)^{m-1-d_1}|q|^{d_1}$, and $|q|^{d_1}\ge V_2^{d_1}(1+|z|)^{d_1\deg q}\ge V_2^{d_1}(1+|z|)^{d_1}$. With $|q+mzq'|\ge(m/2)V_1(1+|z|)^{\deg q}\ge(m/2)V_1$ we get
+\[
+\bigl|q^{m-1}(q+mzq')\bigr|\ \ge\ (1+\nu)^{m-1-d_1}\,V_2^{d_1}(1+|z|)^{d_1}\cdot\frac{m}{2}\,V_1\ >\ V_4(1+|z|)^{d_1}\ \ge\ |p'|
+\]
+for large $m$, uniformly on this set. So there is no critical point there.
+
+(iii) Therefore every critical point $c$ of $H_m$ lies in $A_\nu$. On $A_\nu$ we have $|zq'|\ge V_5>0$, $|q|\le 2$ and $|p'|\le V_6$, so $H_m'(c)=0$ gives
+\[
+|q(c)|^{m-1}=\frac{|p'(c)|}{|q(c)+mcq'(c)|}\le\frac{2V_6}{V_5 m}
+\]
+for large $m$, and hence $|q(c)|^m=O(1/m)$. Since $H_m(c)/c=p(c)/c+q(c)^m$ and $c\in N\setminus\Omega$, we obtain $|H_m(c)/c|\ge a+h-O(1/m)$, uniformly over the critical points. Finally $H_m'(0)=p'(0)+q(0)^m\to p'(0)$, because $|q(0)|<1$. Therefore
+\[
+\liminf_{m\to\infty}S(H_m)\ \ge\ \frac{a+h}{|p'(0)|}\ >\ a+\frac h2 ,
+\]
+and so $K^*>a$.
+\end{proof}
+
+We use Proposition~\ref{prop:bridge} in the following form.
+
+\begin{lemma}\label{lem:pair}
+Let $W$ be univalent on $\D$ with $W(0)=0$, and let $F$ be holomorphic on $\D$ with $F(0)=0$ and $F'\neq0$ on $\D$. If $0<\rho<1$, $s>0$, and
+\[
+|F(t)|\,|W'(0)|\ >\ s\,|F'(0)|\,|W(t)|\qquad\text{for all }t\text{ with }|t|=\rho,
+\]
+then $K^*>s$.
+\end{lemma}
+
+\begin{proof}
+The set $\Omega:=W(\rho\D)$ is an analytic Jordan domain whose closure lies in $W(\D)$. The function $f:=(W'(0)/F'(0))\,F\circ W^{-1}$ is holomorphic on $W(\D)$, with $f(0)=0$, $f'(0)=1$ and $f'\neq0$. On $\partial\Omega$, with $z=W(t)$ and $|t|=\rho$, we have $|f(z)/z|=|W'(0)/F'(0)|\,|F(t)/W(t)|>s$. Proposition~\ref{prop:bridge} gives $K^*>s$.
+\end{proof}
+
+\section{The map $W$}
+
+The map $\mu(t):=i(1+t)/(1-t)$ sends $\D$ conformally onto the upper half-plane $\HH$, with $\mu(0)=i$ and $\mu'(0)=2i$. Its inverse is $\mu^{-1}(w)=(w-i)/(w+i)$, so that $\mu^{-1}(w)-1=-2i/(w+i)$. Let $P\subset\T\setminus\{1\}$ be a finite nonempty set. For $b\in P$ the point $x_b:=\mu(b)$ is real. For $\lambda>0$ let
+\[
+\Gamma_\lambda(z):=z+\lambda\sum_{b\in P}\log(z-x_b)\quad(z\in\HH),\qquad \phi_\lambda:=\mu^{-1}\circ\Gamma_\lambda\circ\mu,
+\]
+with the principal branch of the logarithm.
+
+\begin{lemma}\label{lem:comb}
+\begin{enumerate}
+\item[(a)] $\phi_\lambda$ is a univalent map of $\D$ into $\D$.
+\item[(b)] For every $b\in P$, $\phi_\lambda(t)\to1$ as $t\to b$ in $\D$.
+\item[(c)] As $\lambda\to0$, $\phi_\lambda(0)\to0$ and $\phi_\lambda'(0)\to1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We have $\operatorname{Im}\Gamma_\lambda(z)=\operatorname{Im}z+\lambda\sum_b\arg(z-x_b)>0$, so $\Gamma_\lambda$ maps $\HH$ into $\HH$. Further, $\Gamma_\lambda'=1+\lambda\sum_b1/(z-x_b)$ has negative imaginary part on $\HH$. Since $\HH$ is convex, the difference quotient of $\Gamma_\lambda$ between two points of $\HH$, being the mean of $\Gamma_\lambda'$ on the segment between them, has negative imaginary part, and so is not $0$. Hence $\Gamma_\lambda$ is injective.
+
+(b) As $t\to b$, $z=\mu(t)\to x_b$ in $\HH$. Then $\operatorname{Re}\Gamma_\lambda(z)=\lambda\log|z-x_b|+(\text{a term bounded near }x_b)\to-\infty$, so $\Gamma_\lambda(z)\to\infty$, and $\phi_\lambda(t)-1=-2i/(\Gamma_\lambda(z)+i)\to0$. This holds however $t$ approaches $b$.
+
+(c) As $\lambda\to0$, $\Gamma_\lambda(i)\to i$ and $\Gamma_\lambda'(i)\to1$. So $\phi_\lambda(0)=\mu^{-1}(\Gamma_\lambda(i))\to0$, and $\phi_\lambda'(0)=-4\Gamma_\lambda'(i)/(\Gamma_\lambda(i)+i)^2\to1$.
+\end{proof}
+
+Figure~\ref{fig:scheme} shows the shape of $\phi_\lambda(\D)$. On each interval of the real axis whose right end is a point $x_b$, including the unbounded interval $(-\infty,\min_bx_b)$, the imaginary part of $\Gamma_\lambda$ is constant and its real part runs from $-\infty$ up to a maximum and back. One checks that $\Gamma_\lambda(\HH)$ is $\HH$ minus horizontal rays going to the left, and $\phi_\lambda(\D)$ is $\D$ minus arcs of circles tangent to $\T$ at the point $1$: the walls of Figure~\ref{fig:scheme}. This description is not used in the proofs.
+
+\begin{proposition}\label{prop:W}
+Let $g$ be as in Theorem~\ref{thm:general}, and let $B:=\sup_\D|g|$. For every $\varepsilon\in(0,1)$ and every finite nonempty set $P\subset\T\setminus\{1\}$ we can find a univalent function $W$ on $\D$ with $W(0)=0$ and a number $\theta_0>0$ such that $|W'(0)|\ge1-\varepsilon$, $|W|\le2B$ on $\D$, and $|W(t)|<(1+\varepsilon)|g(1)|$ for every $t\in\D$ with $\dist(t,P)<\theta_0$.
+\end{proposition}
+
+Note that the bound $2B$ does not depend on $P$. This is what allows us, in Section~\ref{sec:proof}, to fix the size of $|F|$ before the number of points in $P$.
+
+\begin{proof}
+Let $W:=g\circ\phi_\lambda-g(\phi_\lambda(0))$. This is univalent on $\D$ by Lemma~\ref{lem:comb}(a), $W(0)=0$, and $|W|\le2B$. By Lemma~\ref{lem:comb}(c), as $\lambda\to0$ we have $g(\phi_\lambda(0))\to0$ and $W'(0)=g'(\phi_\lambda(0))\phi_\lambda'(0)\to1$. Fix $\lambda$ so small that $|W'(0)|\ge1-\varepsilon$ and $|g(\phi_\lambda(0))|<(\varepsilon/2)|g(1)|$. By Lemma~\ref{lem:comb}(b) and the limit of $g$ at $1$, for each $b\in P$ we have $|g(\phi_\lambda(t))-g(1)|<(\varepsilon/2)|g(1)|$ for all $t\in\D$ near $b$. Since $P$ is finite, this gives $\theta_0$.
+\end{proof}
+
+\section{The function $F$}\label{sec:F}
+
+Throughout this section $n\ge8$ is an integer, $\sigma\ge100$, $c_{\sigma}:=2\sigma$, and $R\ge1$, with
+\begin{equation}\label{eq:conditions}
+200\,\sigma n\le e^{(\sigma-1)/2},\qquad R\le e^{(\sigma-1)/2}.
+\end{equation}
+
+\begin{proposition}\label{prop:F}
+For all $\varepsilon,\theta>0$ we can find a function $F$, holomorphic on $\D$ with $F(0)=0$ and $F'\neq0$ on $\D$, and a number $r_0\in(0,1)$, such that $0<F'(0)\le(2\sigma)^{1/n}$ and, for every $t$ with $r_0<|t|<1$,
+\[
+|F(t)|\ge R,\qquad\text{or else both}\quad|F(t)|\ge\frac{n}{n+1}-\varepsilon\quad\text{and}\quad|t^n+1|<\theta .
+\]
+\end{proposition}
+
+The plan of the proof is as follows (Figure~\ref{fig:plan}). We put $F:=E\circ\xi$, where $E$ is the entire function of Step~1 and $\xi(t)^n=\eta(t^n)$, with $\eta$ a conformal map of $\D$ onto the half strip $\Pi:=\{y:\operatorname{Re}y<\sigma,\ |\operatorname{Im}y|<C\}$, where $C$ is a large odd multiple of $\pi$, chosen last (Step~2; oddness is used in Step~4). Then $|F(t)|=|\Phi(y)|$ with $y=\eta(t^n)$, where $\Phi(y):=E(y^{1/n})$, and as $|t|\to1$ the point $y$ tends to the boundary of $\Pi$. In the band of width $1$ along the right edge $\operatorname{Re}y=\sigma$ we show $|\Phi|\ge R$ (Step~3). In the bands of width $\tfrac12$ along the two horizontal edges, and to the left of $\operatorname{Re}y=-C$, we show that $|\Phi|$ is at least about $n/(n+1)$ (Steps~4 and~5). The rest of $\Pi$ is a compact set, so for $|t|$ close to $1$ the point $y$ lies in one of these regions; it lies outside the right band only when $t^n$ is close to $-1$, that is, when $t$ is close to one of the $n$-th roots of $-1$ (Step~6). On $\Pi$ we have $\operatorname{Re}y<\sigma=c_{\sigma}/2$, so the factor $1-y/c_{\sigma}$ (Step~1) does not vanish there, and it is bounded below in terms of $|y|$ (Step~3): $|1-y/c_{\sigma}|\ge|y|/(6c_{\sigma})$. This lower bound is what lets Step~3 bound $|\Phi|$ from below along the whole right edge, at every height up to $C$, although $C$ is chosen last. The condition $n\ge8$ is used in Step~4.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+\begin{scope}[xshift=-3.3cm]
+\fill[black!7] (0,0) circle (1.3);
+\fill[white] (0,0) circle (0.95);
+\draw (0,0) circle (1.3);
+\draw[dashed] (0,0) circle (0.95);
+\foreach \ang in {22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5} {
+  \draw[line width=2.2pt] (\ang-7:1.13) arc (\ang-7:\ang+7:1.13);
+}
+\fill (0,0) circle (1.2pt) node[below] {\small $0$};
+\node at (0,0.4) {\small $\D$};
+\node at (0,-1.62) {\small $r_0<|t|<1$};
+\end{scope}
+\draw[->] (-1.75,0.15) -- (-0.35,0.15) node[midway,above] {\small $t\mapsto\eta(t^n)$};
+\shade[left color=white, right color=black!12] (0,-1.8) rectangle (0.6,1.8);
+\fill[black!12] (0.6,-1.8) rectangle (1.2,1.8);
+\fill[black!12] (1.2,1.45) rectangle (6.4,1.8);
+\fill[black!12] (1.2,-1.8) rectangle (6.4,-1.45);
+\fill[black!35] (6.4,-1.8) rectangle (7,1.8);
+\draw[dashed] (1.2,-1.45) rectangle (6.4,1.45);
+\draw (0.5,1.8) -- (7,1.8) -- (7,-1.8) -- (0.5,-1.8);
+\draw[dashed] (0,1.8) -- (0.5,1.8);
+\draw[dashed] (0,-1.8) -- (0.5,-1.8);
+\node at (3.8,0.35) {\small $\Pi_0$};
+\fill (5.2,0) circle (1.2pt) node[below] {\small $0$};
+\draw (1.2,-1.8) -- (1.2,-1.9) node[below] {\footnotesize $-C$};
+\draw (6.4,-1.8) -- (6.4,-1.9) node[below left, inner sep=1pt] {\footnotesize $\sigma-1$};
+\draw (7,-1.8) -- (7,-1.9) node[below right, inner sep=1pt] {\footnotesize $\sigma$};
+\node[right, align=left] at (7.1,0) {\small $|\Phi|\ge R$\\[-1pt] \small (Step~3)};
+\node[above, inner sep=2pt] at (3.8,1.8) {\small $|\Phi|\ge n/(n+1)$ (Step~4)};
+\draw[thin] (0.8,-1.0) -- (0.35,-2.3);
+\node[below left, inner sep=1pt] at (0.35,-2.3) {\small $|\Phi|\ge n/(n+1)-\varepsilon$ (Step~5)};
+\end{tikzpicture}
+\caption{The plan of Section~\ref{sec:F}, for $n=8$, not to scale. The map $t\mapsto\eta(t^n)$ sends $\D$ onto the half strip $\Pi$. Off the compact set $\Pi_0$, Steps~3--5 bound $|\Phi|$ from below (the band at the bottom edge is like the one at the top; in the far left, $\varepsilon$ comes from the choice of $C$ at the end of Step~6). For $r_0<|t|<1$ the point $\eta(t^n)$ lies outside $\Pi_0$, and it lies outside the dark band only when $t$ is close to an $n$-th root of $-1$ (thick arcs; Step~6).}
+\label{fig:plan}
+\end{figure}
+
+\begin{proof}
+\emph{Step 1: the function $E$.} Let
+\[
+E(\xi):=\int_0^\xi\exp(\zeta^n)\Bigl(1-\frac{\zeta^n}{c_{\sigma}}\Bigr)\,d\zeta .
+\]
+This is an entire function with $E'(\xi)=\exp(\xi^n)(1-\xi^n/c_{\sigma})$, and $E(\omega\xi)=\omega E(\xi)$ whenever $\omega^n=1$. Integrating by parts, with $E_0(\xi):=\int_0^\xi\exp(\zeta^n)\,d\zeta$ and $\kappa:=1/(c_{\sigma}n)$,
+\begin{equation}\label{eq:closed}
+E(\xi)=(1+\kappa)E_0(\xi)-\kappa\,\xi\exp(\xi^n).
+\end{equation}
+On $\C\setminus(-\infty,0]$, with principal branches and $u=\zeta^n$, put
+\[
+\Phi(y):=E(y^{1/n})=\int_0^yJ(u)\,du,\qquad J(u):=\frac1n\,e^u\chi(u),\qquad \chi(u):=u^{1/n-1}\Bigl(1-\frac{u}{c_{\sigma}}\Bigr).
+\]
+The function $\Phi$ itself jumps across the negative axis, but since $\Phi(\bar y)=\overline{\Phi(y)}$, its modulus $|\Phi|$ extends continuously to all of $\C$. Every $\xi$ with $\xi^n$ off the negative axis has the form $\omega\,(\xi^n)^{1/n}$ with $\omega^n=1$, so the rotation symmetry of $E$ and continuity give
+\begin{equation}\label{eq:EPhi}
+|E(\xi)|=|\Phi(\xi^n)|\qquad(\xi\in\C).
+\end{equation}
+So it suffices to bound $|\Phi|$ on the closed upper half-plane, with boundary values from above on the negative axis.
+
+\emph{Step 2: the half strip and the definition of $F$.} Let $C\ge3\pi$ be an odd multiple of $\pi$, chosen last. Let $\beta:=\pi/(2C)$, $\alpha:=\sinh(\beta\sigma)$, and
+\[
+\Pi:=\{y:\operatorname{Re}y<\sigma,\ |\operatorname{Im}y|<C\}.
+\]
+The function $w(y):=\sinh(\beta(y-\sigma))$ maps $\Pi$ conformally onto the left half-plane: $y\mapsto\beta(y-\sigma)$ maps $\Pi$ onto the half strip $\{\operatorname{Re}z<0,\ |\operatorname{Im}z|<\pi/2\}$, which $\sinh$ maps conformally onto the left half-plane. So
+\[
+\Theta(y):=\frac{\alpha+w(y)}{\alpha-w(y)}
+\]
+maps $\Pi$ conformally onto $\D$, with $\Theta(0)=0$ since $w(0)=-\alpha$. Let $\eta:=\Theta^{-1}:\D\to\Pi$. Then $\eta(0)=0$, and from $w(\eta(t))=-\alpha(1-t)/(1+t)$ we get
+\[
+\eta'(0)=\frac{2\alpha}{\beta\cosh(\beta\sigma)}=\frac{2\tanh(\beta\sigma)}{\beta}\in(0,2\sigma].
+\]
+The quotient $\eta(t)/t$ has no zero on $\D$, so
+\[
+\xi(t):=t\left(\frac{\eta(t^n)}{t^n}\right)^{1/n},
+\]
+with the branch that is positive at $t=0$, is holomorphic on $\D$. It satisfies $\xi(t)^n=\eta(t^n)$ and $\xi(\omega t)=\omega\xi(t)$ for $\omega^n=1$. These two identities show that $\xi$ is injective: if $\xi(t_1)=\xi(t_2)$, then $\eta(t_1^n)=\eta(t_2^n)$, so $t_1^n=t_2^n$ and $t_2=\omega t_1$ with $\omega^n=1$; then $\xi(t_1)=\xi(t_2)=\omega\xi(t_1)$, so $\omega=1$ or $\xi(t_1)=0$, that is, $t_1=t_2=0$. Hence $\xi'\neq0$. Now let $F:=E\circ\xi$. Then $F(0)=0$, and
+\[
+F'(t)=\exp(\eta(t^n))\Bigl(1-\frac{\eta(t^n)}{c_{\sigma}}\Bigr)\xi'(t)\neq0,
+\]
+because $\operatorname{Re}\eta<\sigma<c_{\sigma}$. Also $F'(0)=\eta'(0)^{1/n}\le(2\sigma)^{1/n}$. By \eqref{eq:EPhi},
+\begin{equation}\label{eq:Fboundary}
+|F(t)|=|\Phi(\eta(t^n))|\qquad(t\in\D).
+\end{equation}
+
+\emph{Step 3: the right band, $\sigma-1\le\operatorname{Re}y<\sigma$: here $|\Phi(y)|\ge R$.} Let $y=x+i\tau$ with $\tau\ge0$ and $\sigma-1\le x<\sigma$, so that $|y|\ge x\ge99$. Since $\operatorname{Re}y\le c_{\sigma}/2$, we have $1+|y|/c_{\sigma}\le6|1-y/c_{\sigma}|$: if $|y|\le2c_{\sigma}$, then $|1-y/c_{\sigma}|\ge1-\operatorname{Re}y/c_{\sigma}\ge\tfrac12$ and $1+|y|/c_{\sigma}\le3$; if $|y|>2c_{\sigma}$, then $|1-y/c_{\sigma}|\ge|y|/c_{\sigma}-1\ge|y|/(2c_{\sigma})$ and $1+|y|/c_{\sigma}\le3|y|/(2c_{\sigma})$. Hence $|1-y/c_{\sigma}|\ge|y|/(6c_{\sigma})$. Let $T_0:=(1/n)e^x|\chi(y)|$, the modulus of the main term $(1/n)e^y\chi(y)$. Then
+\[
+T_0\ \ge\ \frac{e^x|y|^{1/n}}{6c_{\sigma}n}.
+\]
+To bound the rest of $\Phi(y)$, note that the function $\Phi(u)-(1/n)e^u\chi(u)$ has derivative $-(1/n)e^u\chi'(u)$, since $\Phi'=J=(1/n)e^u\chi$. Integrate this derivative along the horizontal segment from $y_0:=x/2+i\tau$ to $y$. For $u$ on this segment, $|y|/2\le|u|\le|y|$ and $|c_{\sigma}-u|\ge\sigma$. So $|\chi(u)|\le2(1+|y|/c_{\sigma})|y|^{1/n-1}\le12|\chi(y)|$ (the first step uses $|y|/2\le|u|\le|y|$, the second $1+|y|/c_{\sigma}\le6|1-y/c_{\sigma}|$), and $|\chi'(u)/\chi(u)|\le1/|u|+1/|c_{\sigma}-u|\le3/(\sigma-1)$. Therefore
+\[
+\Bigl|\Phi(y)-\frac1ne^y\chi(y)\Bigr|\ \le\ |\Phi(y_0)|+\frac1ne^{x/2}|\chi(y_0)|+\frac1n\int_{x/2}^{x}e^v\,\frac{36|\chi(y)|}{\sigma-1}\,dv .
+\]
+We bound the three terms on the right in turn.
+\begin{itemize}
+\item[(i)] Put $\xi_0:=y_0^{1/n}$, so that $\Phi(y_0)=E(\xi_0)$. On the segment from $0$ to $\xi_0$ we have $|\exp(\zeta^n)|\le e^{x/2}$, so $|E_0(\xi_0)|\le|\xi_0|e^{x/2}$; also $|\xi_0\exp(\xi_0^n)|=|\xi_0|e^{x/2}$. By \eqref{eq:closed}, $|y_0|\le|y|$ and the lower bound for $T_0$,
+\[
+|\Phi(y_0)|\le(1+2\kappa)|y_0|^{1/n}e^{x/2}\le2|y|^{1/n}e^{x/2}\le12c_{\sigma}n\,e^{-x/2}\,T_0\le\frac{24}{200}\,T_0 ,
+\]
+the last step because $12c_{\sigma}n\,e^{-x/2}=24\sigma n\,e^{-x/2}\le24\sigma n\,e^{-(\sigma-1)/2}\le24/200$ by \eqref{eq:conditions}.
+\item[(ii)] Since $|\chi(y_0)|\le12|\chi(y)|$, the second term is at most $12e^{-x/2}T_0\le10^{-4}\,T_0$, as $x\ge99$.
+\item[(iii)] Since $\int_{x/2}^xe^v\,dv\le e^x$, the third term is at most $36T_0/(\sigma-1)\le(36/99)\,T_0$.
+\end{itemize}
+Since $24/200+10^{-4}+36/99<1/2$, the total is at most $T_0/2$, and
+\[
+|\Phi(y)|\ \ge\ \frac{T_0}{2}\ \ge\ \frac{e^x}{24\sigma n}\ \ge\ \frac{e^{\sigma-1}}{24\sigma n}\ \ge\ \frac{200}{24}\,e^{(\sigma-1)/2}\ \ge\ R .
+\]
+
+\emph{Step 4: the band $C-\tfrac12\le\operatorname{Im}y<C$: here $|\Phi(y)|\ge n/(n+1)$, if $10c_{\sigma}\le C-\tfrac12$.} Fix $\tau$ in this range, and let $u=v+i\tau$ run along the horizontal line. Write
+\[
+J(u)=\frac{1}{nc_{\sigma}}\,e^v\,\bigl(-e^{i\tau}\bigr)\,u^{1/n}\Bigl(1-\frac{c_{\sigma}}{u}\Bigr).
+\]
+Since $C$ is an odd multiple of $\pi$, the factor $-e^{i\tau}$ has argument in $[-\tfrac12,0]$. The factor $e^{-i\pi/n}u^{1/n}$ has argument in $(-\pi/n,0)$. And $|c_{\sigma}/u|\le1/10$, so $1-c_{\sigma}/u$ has argument of modulus at most $0.11$. Since $\tfrac12+\pi/8+0.11<\pi/2$, with $n\ge8$ the total argument of $e^{-i\pi/n}J(u)$ has modulus below $\pi/2$, so $\operatorname{Re}(e^{-i\pi/n}J)>0$ along the whole line, and $\operatorname{Re}(e^{-i\pi/n}\Phi)$ increases along it as $v$ increases. As $v\to-\infty$, $\Phi(v+i\tau)-\Phi(v)\to0$, where $\Phi(v)$ is the boundary value from above. Indeed, on the vertical segment from $v$ to $v+i\tau$, of length less than $C$, we have $|J|\le(1/n)e^{v}(1+(|v|+C)/c_{\sigma})$ once $|v|\ge1$, because then $|u|^{1/n-1}\le1$ and $|1-u/c_{\sigma}|\le1+(|v|+C)/c_{\sigma}$. So the integral of $J$ over the segment is at most $C$ times this bound, which tends to $0$. On the negative axis $\Phi(-r^n)=e^{i\pi/n}\int_0^r\exp(-\zeta^n)(1+\zeta^n/c_{\sigma})\,d\zeta$. So the limit of $\Phi$ at the far left of the line is $e^{i\pi/n}\Lambda_n$, where
+\[
+\Lambda_n:=\int_0^\infty\exp(-\zeta^n)\Bigl(1+\frac{\zeta^n}{c_{\sigma}}\Bigr)\,d\zeta\ \ge\ \int_0^1(1-\zeta^n)\,d\zeta=\frac{n}{n+1}.
+\]
+Hence $|\Phi(y)|\ge\operatorname{Re}(e^{-i\pi/n}\Phi(y))\ge n/(n+1)$.
+
+\emph{Step 5: the far left, $\operatorname{Re}y\le-C$, $0\le\operatorname{Im}y<C$: here $|\Phi(y)|\ge n/(n+1)-(C/n)e^{-C}(1+2C/c_{\sigma})$.} Let $y=x+i\tau$. On the negative axis, $|\Phi(x)|\ge\int_0^1(1-\zeta^n)\,d\zeta=n/(n+1)$, because $|x|^{1/n}\ge1$. On the vertical segment from $x$ to $y$, of length at most $C$, we have $1\le|u|\le|x|+C$, so $|J(u)|\le(1/n)e^{x}(1+(|x|+C)/c_{\sigma})\le(1/n)e^{-C}(1+2C/c_{\sigma})$, the last step because the middle expression decreases as $|x|$ grows. Integrating $J$ along this segment gives $|\Phi(y)-\Phi(x)|\le(C/n)e^{-C}(1+2C/c_{\sigma})$, and the bound follows.
+
+\emph{Step 6: where $\eta$ goes, and the conclusion.} Let
+\[
+\Pi_0:=\{y:-C\le\operatorname{Re}y\le\sigma-1,\ |\operatorname{Im}y|\le C-\tfrac12\},
+\]
+a compact subset of $\Pi$, and let $r_0:=(\max_{\Pi_0}|\Theta|)^{1/n}<1$. Let $r_0<|t|<1$ and $y:=\eta(t^n)$. Then $|\Theta(y)|=|t|^n>r_0^n=\max_{\Pi_0}|\Theta|$, so $y\notin\Pi_0$. If $\operatorname{Re}y>\sigma-1$, Step 3 and \eqref{eq:Fboundary} give $|F(t)|\ge R$. Otherwise $\operatorname{Re}y<-C$ or $|\operatorname{Im}y|>C-\tfrac12$, and Steps 4 and 5 bound $|F(t)|$ from below. In this case $t^n$ is close to $-1$. Indeed $|\sinh(a_1+ia_2)|^2=\sinh^2a_1+\sin^2a_2$ shows that $|w(y)|\ge\sinh(\pi/2)$ if $\operatorname{Re}y<-C$, and $|w(y)|\ge\cos(\pi/(4C))\ge\tfrac12$ if $|\operatorname{Im}y|>C-\tfrac12$. Since $1+t^n=2\alpha/(\alpha-w)$ and $|\alpha-w|\ge|w|$ for $\operatorname{Re}w<0$, we get $|t^n+1|\le4\alpha$.
+
+Given $\varepsilon,\theta>0$, choose $C$ so large that $10c_{\sigma}\le C-\tfrac12$, that $(C/n)e^{-C}(1+2C/c_{\sigma})\le\varepsilon$, and that $4\alpha=4\sinh(\pi\sigma/(2C))<\theta$. This proves the proposition.
+\end{proof}
+
+\section{Proof of the theorems}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Let $B:=\sup_\D|g|$, so that $B\ge|g(1)|$, and let $R:=2B/|g(1)|\ge2$. Let $\varepsilon\in(0,1)$. For a large integer $\ell$ put $\sigma:=\ell$ and $n:=\ell^2$. Since $R$ does not depend on $\ell$, taking $\ell$ large we have $\sigma\ge100$, $n\ge8$, the conditions \eqref{eq:conditions}, the bound $(2\sigma)^{1/n}\le1+\varepsilon$ (by Bernoulli's inequality, $(1+\varepsilon)^{\ell^2}\ge1+\ell^2\varepsilon\ge2\ell$), and $n/(n+1)\ge1-\varepsilon/2$.
+
+Let $P:=\{b_1,\dots,b_n\}$ be the set of $n$-th roots of $-1$; it does not contain $1$. Let $W$ and $\theta_0$ be as in Proposition~\ref{prop:W}. By compactness there is $\theta>0$ with $|t^n+1|\ge\theta$ for all $t\in\overline\D$ with $\dist(t,P)\ge\theta_0$. Let $F$ and $r_0$ be as in Proposition~\ref{prop:F}, for $\varepsilon/2$ and this $\theta$, and fix $\rho\in(r_0,1)$. Let $|t|=\rho$.
+\begin{itemize}
+\item If $|t^n+1|<\theta$, then $\dist(t,P)<\theta_0$, so $|W(t)|<(1+\varepsilon)|g(1)|$. Also $|F(t)|\ge1-\varepsilon$, because $R\ge2$ and $n/(n+1)-\varepsilon/2\ge1-\varepsilon$. So $|F(t)|/|W(t)|>(1-\varepsilon)/((1+\varepsilon)|g(1)|)$.
+\item If $|t^n+1|\ge\theta$, then $|F(t)|\ge R$ by Proposition~\ref{prop:F}, since its other case needs $|t^n+1|<\theta$. Also $|W(t)|\le2B$, so $|F(t)|/|W(t)|\ge R/(2B)=1/|g(1)|>(1-\varepsilon)/((1+\varepsilon)|g(1)|)$.
+\end{itemize}
+So Lemma~\ref{lem:pair} applies with $s=(1-\varepsilon)|W'(0)|/((1+\varepsilon)|g(1)|F'(0))$. Using $|W'(0)|\ge1-\varepsilon$ and $F'(0)\le1+\varepsilon$,
+\[
+K^*\ >\ \Bigl(\frac{1-\varepsilon}{1+\varepsilon}\Bigr)^{2}\frac{1}{|g(1)|}.
+\]
+Letting $\varepsilon\to0$ gives the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $k$ be the Koebe function, and for $0<\delta<1$ let $g(t):=k(\delta t)/\delta=t/(1+\delta t)^2$. Then $g$ is univalent on $\D$ and continuous on $\overline\D$, $|g|\le(1-\delta)^{-2}$, $g(0)=0$, $g'(0)=1$, and $g(1)=(1+\delta)^{-2}$. Theorem~\ref{thm:general} gives $K^*\ge(1+\delta)^2$, and letting $\delta\to1$ gives $K^*\ge4$. Smale's theorem gives $K^*\le4$. So $K^*=4$, and $\lim_{d\to\infty}K(d)=K^*$ because $K(d)$ does not decrease with $d$ (\cite{Crane2006}, Appendix~\ref{app:monotone}).
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[Why the method stops at 4]\label{rem:why4}
+Let $F,W,\rho,s$ be as in Lemma~\ref{lem:pair}, normalized so that $F'(0)=W'(0)=1$. Then $s<4$. Let $r$ be the largest radius for which the branch $\psi$ of $F^{-1}$ at $0$ extends to the disc $\{|v|<r\}$ with values in $\rho\D$. The branch $\psi$ cannot map $\{|v|<r\}$ into a disc $\{|t|\le\rho'\}$ with $\rho'<\rho$. Indeed, otherwise, since $F'\ne0$, the inverse function theorem and compactness give one radius $r_*>0$ such that for every $z_0$ with $|z_0|\le\rho'$, $F$ has an inverse branch with values in $\rho\D$ on the disc of radius $r_*$ about $F(z_0)$, taking $F(z_0)$ to $z_0$. Taking $z_0=\psi(v_1)$ with $r-r_*/2<|v_1|<r$, these branches continue $\psi$ to discs that cover $\{r\le|v|<r+r_*/2\}$; two of these discs that meet do so in a convex set that meets $\{|v|<r\}$ (it contains the midpoint of their centres), where both continuations equal $\psi$. So $\psi$ would extend to $\{|v|<r+r_*/2\}$ with values in $\rho\D$, against the choice of $r$. Hence there are points $v_k$ with $|\psi(v_k)|\to\rho$; then $|v_k|\to r$, since $\psi$ maps each disc $\{|v|\le r'\}$ with $r'<r$ onto a compact subset of $\rho\D$. Passing to a subsequence, $\psi(v_k)$ tends to a point $t^*$ with $|t^*|=\rho$, and then $|F(t^*)|=\lim|v_k|=r$. In particular $r\ge\min_{|t|=\rho}|F(t)|$. Schwarz's lemma, applied to $\psi$, gives $r\le\rho$, so $\min_{|t|=\rho}|F(t)|\le\rho$: this is the bound on the first factor used in the introduction. The function $W\circ\psi$ is univalent on this disc, with derivative $1$ at $0$, and $W(t^*)$ is a boundary point of its image, so $|W(t^*)|\ge r/4$ by Koebe's theorem. The hypothesis gives $r=|F(t^*)|>s|W(t^*)|\ge sr/4$. This is Smale's argument, carried over to the pair $(F,W)$. Jatar and Ng use the same two bounds in \cite[Theorem~7.1, Remark~7.3]{JatarNg}.
+\end{remark}
+
+\begin{remark}[Why $f$ cannot be injective]\label{rem:noninj}
+If $f$ in Proposition~\ref{prop:bridge} has no zero other than $0$ on $\overline\Omega$, for instance if it is univalent, then $z/f$ is holomorphic on $\overline\Omega$ with value $1$ at $0$, and the maximum principle gives $\min_{\partial\Omega}|f(z)/z|\le1$. So $\min_{\partial\Omega}|f(z)/z|>1$ requires $f$ to have zeros other than $0$ on $\overline\Omega$. The function $F$ of Section~\ref{sec:F} has such zeros $t$; the points $\eta(t^n)$ lie inside the compact set $\Pi_0$, since Steps~3--5 bound $|\Phi|$ from below off $\Pi_0$. By Jensen's formula for $F(t)/t$, the mean of $\log|F|$ over $\rho\T$ equals $\log(\rho|F'(0)|)+\sum_k\log(\rho/|t_k|)$, summed over the zeros $t_k\ne0$ of $F$ in $\rho\D$. For $\rho$ close to $1$, $|F|$ is large on most of $\rho\T$ and bounded below on the rest (Steps~3--6), so this mean is large, while $\log(\rho|F'(0)|)$ is near $0$. The zeros supply the difference.
+\end{remark}
+
+\begin{remark}[The constant of Smale's Problem 1A]\label{rem:names}
+The constant of \cite[Theorem~5.1]{JatarNg}, called $K$ there, is the one in Smale's Problem 1A \cite{Smale1981}, in the form of \cite[Section~5]{JatarNg}:
+\[
+K_{\mathrm{1A}}:=\sup_{j\ge2}\ \sup_p\ \min_{p'(c)=0}\Bigl|\frac{p^{(j)}(0)}{j!}\Bigr|^{1/(j-1)}|p(c)|\qquad(p(0)=0,\ p'(0)=1),
+\]
+in which $|p(c)|$ is not divided by $|c|$. The proof of \cite[Theorem~5.1]{JatarNg} applies a variant of the reduction of Proposition~\ref{prop:bridge} \cite[Proposition~5.2]{JatarNg} to the inverse of the Koebe function. That argument does not give $K^*$, because for that function $|f(z)/z|$ is small at boundary points far from $0$.
+\end{remark}
+
+
+\section{A second proof: a domain bounded in part by a level curve}\label{x:lc-sec}
+
+In this section we prove Proposition~\ref{x:lc-prop}, a variant of Proposition~\ref{prop:F}, and we show that it can take the place of Proposition~\ref{prop:F} in the proof of Theorem~\ref{thm:general}; this gives a second proof of Theorem~\ref{thm:main}. The function it constructs is $E_0$ composed with a Riemann map onto a domain that is bounded in part by a level curve of $|E_0|$. Proposition~\ref{prop:bridge}, Lemma~\ref{lem:pair} and Proposition~\ref{prop:W} are used as they stand, and the deduction of Theorem~\ref{thm:main} from Theorem~\ref{thm:general} is unchanged.
+
+\subsection*{Notation in this section}
+Throughout this section $n\ge8$ is an integer, $R\ge3$, and $\omega$ denotes an $n$-th root of unity. We write $\zeta$ for the variable of $E_0$ and $y$ for the variable $\zeta^n$. As in Section~\ref{sec:F}, $u$ is a variable of integration in the $y$-plane, $v$ denotes a real part and $\tau$ an imaginary part, and on the negative real axis we use boundary values from above. The letters $n$, $R$, $\varepsilon$, $P$, $r_0$, and in the last proof $g$, $B$, $W$, $\rho$, $\theta_0$, $s$, have the roles they have in Sections~\ref{sec:F} and~\ref{sec:proof}; this section is a separate proof, so their values are chosen anew here. The function $E_0$ is that of Section~\ref{sec:F}. Objects with a tilde, and $\Phi_0$, $J_0$, $\chi_0$, are defined below; they replace the objects of Section~\ref{sec:F} with the same letters.
+
+\emph{The plan.} In the proof of Proposition~\ref{prop:F}, as $|t|\to1$ with $t$ away from the $n$-th roots of $-1$, the point $\eta(t^n)$ approaches the right edge $\operatorname{Re}y=\sigma$ of the half strip $\Pi$, and $|\Phi|\ge R$ has to be proved near this straight line at every height up to $C$. This is why Section~\ref{sec:F} needs the factor $1-\zeta^n/c_{\sigma}$, the closed form~\eqref{eq:closed}, Step~3, and the choice of $\sigma$ before $C$. Here this part of the boundary is the level curve $|\Phi_0|=R$ in the $y$-plane. A lower bound is still needed on one straight side, the right side of a rectangle (Lemma~\ref{x:lc-sides}(a)), but that side lies at a real part that may grow with the height, so the factor $1-\zeta^n/c_{\sigma}$ is not needed. The function $\tilde F$ is $E_0$ composed with a Riemann map onto the set of $n$-th roots of the points of a domain bounded in part by this level curve (Lemma~\ref{x:lc-domain}). Koebe's quarter theorem at one boundary point bounds $\tilde F'(0)$, and this bound does not depend on the size of the domain (Lemma~\ref{x:lc-domain}(d)). On the rest of the boundary $|\Phi_0|$ is at least nearly $n/(n+1)$, and the part where $|\Phi_0|<R-1$ has harmonic measure at $0$ that tends to $0$ as the domain grows (Lemmas~\ref{x:lc-low} and~\ref{x:lc-size}). A phase condition, \eqref{x:lc-phase} below, takes the place of the choice of $C$ as an odd multiple of $\pi$ in Section~\ref{sec:F}.
+
+\emph{The functions $E_0$ and $\Phi_0$.} Recall from Step~1 of the proof of Proposition~\ref{prop:F} the entire function $E_0$, with $E_0(0)=0$ and $E_0'(\zeta)=\exp(\zeta^n)$. Its derivative has no zero, and
+\[
+E_0(\omega\zeta)=\omega E_0(\zeta),\qquad E_0(\bar\zeta)=\overline{E_0(\zeta)} .
+\]
+On $\C\setminus(-\infty,0]$, with principal branches, put
+\[
+\Phi_0(y):=E_0(y^{1/n})=\int_0^yJ_0(u)\,du,\qquad J_0(u):=\frac1n\,e^u\chi_0(u),\qquad \chi_0(u):=u^{1/n-1}.
+\]
+These are the functions $\Phi$, $J$, $\chi$ of Step~1 of Section~\ref{sec:F} with $E_0$ in place of $E$, that is, without the factor $1-u/c_{\sigma}$. We have $\Phi_0(\bar y)=\overline{\Phi_0(y)}$, and by the argument that gave~\eqref{eq:EPhi}, using the two symmetries of $E_0$ above, $|\Phi_0|$ extends continuously to all of $\C$ and
+\begin{equation}\label{x:lc-EPhi0}
+|E_0(\zeta)|=|\Phi_0(\zeta^n)|\qquad(\zeta\in\C).
+\end{equation}
+
+\begin{lemma}\label{x:lc-phi0}
+\begin{enumerate}
+\item[(a)] On $[0,\infty)$ the function $\Phi_0$ is real and increasing, from $0$ to $\infty$. Let $y_R$ be the point of $(0,\infty)$ with $\Phi_0(y_R)=R$. Then $\Phi_0(x)\ge e^{x-1}/(nx)$ for $x\ge1$, and $y_R\le2+2\log(nR)$.
+\item[(b)] For $r>0$, the boundary value of $\Phi_0$ at $-r$ from above is
+\[
+\Phi_0(-r)=e^{i\pi/n}\int_0^{r^{1/n}}e^{-x^n}\,dx .
+\]
+This integral lies in $(0,1]$, and in $[n/(n+1),1]$ if $r\ge1$. In particular $|\Phi_0|\le1$ on the negative real axis.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) On $(0,\infty)$ the function $J_0$ is positive, and it is integrable at $0$ since $1/n-1>-1$. So $\Phi_0$ is real and increasing on $[0,\infty)$, with $\Phi_0(0)=0$. For $x\ge1$ and $x-1\le u\le x$ we have $e^u\ge e^{x-1}$ and $u^{1/n-1}\ge x^{1/n-1}\ge1/x$, so
+\[
+\Phi_0(x)\ \ge\ \frac1n\int_{x-1}^{x}e^u\,u^{1/n-1}\,du\ \ge\ \frac{e^{x-1}}{nx}.
+\]
+In particular $\Phi_0(x)\to\infty$ as $x\to\infty$, so $y_R$ is well defined. At $x=2+2\log(nR)$ the last bound equals $e\,nR^2/(2+2\log(nR))$, which is at least $R$ because $e\,nR\ge2+2\log(nR)$. Since $\Phi_0$ is increasing, $y_R\le2+2\log(nR)$.
+
+(b) The boundary value from above is $E_0(e^{i\pi/n}r^{1/n})$, and on the segment from $0$ to $e^{i\pi/n}r^{1/n}$ we have $\zeta^n=-x^n$ with $x=|\zeta|$; this gives the formula. The integrand is positive, and the integral of $e^{-x^n}$ over $(0,\infty)$ is the value of Euler's gamma function at $1+1/n$, which is at most $1$; so the integral lies in $(0,1]$. If $r\ge1$, then $e^{-x^n}\ge1-x^n$ on $[0,1]$ gives the lower bound $\int_0^1(1-x^n)\,dx=n/(n+1)$.
+\end{proof}
+
+\emph{The parameters and the domains.} Let $\varepsilon'\in(0,1/8)$. Let $\tilde C>0$ satisfy the \emph{phase condition}
+\begin{equation}\label{x:lc-phase}
+\tilde C\equiv\frac\pi2+\frac\pi{2n}\pmod{2\pi},
+\end{equation}
+and put
+\[
+\Xi_{-}:=\log\frac{\tilde C}{\varepsilon'},\qquad \Xi:=2\log(8n\tilde C)+\log(R+1),\qquad \delta_R:=\frac1{10\sqrt R}.
+\]
+Since $R\ge3$, we have $\delta_R<0.06$, and so $\tan\delta_R\le2\delta_R$. Since $\Xi_{-}$ and $\Xi$ grow only logarithmically with $\tilde C$, every large $\tilde C$ with~\eqref{x:lc-phase} also satisfies
+\begin{equation}\label{x:lc-cond}
+\frac{\max(\Xi_{-},\Xi)}{\tilde C}\le\delta_R,\qquad \Xi\le\tilde C,\qquad \tilde C\ge R,\qquad \Xi\ge10,\qquad \Xi_{-}\ge1,
+\end{equation}
+and we assume~\eqref{x:lc-cond} from now on. Then $\Xi\ge2\log(8n)+2\log R>2+2\log(nR)\ge y_R$ by Lemma~\ref{x:lc-phi0}(a), so that
+\begin{equation}\label{x:lc-yR}
+y_R<\Xi\le\tilde C .
+\end{equation}
+Let
+\[
+\mathcal{Q}:=\{y:-\tilde C<\operatorname{Re}y<\Xi,\ |\operatorname{Im}y|<\tilde C\},
+\]
+a rectangle containing $0$. Its \emph{right side} is $\{\operatorname{Re}y=\Xi,\ |\operatorname{Im}y|\le\tilde C\}$, its \emph{top side} and \emph{bottom side} are $\{\operatorname{Im}y=\pm\tilde C,\ -\tilde C\le\operatorname{Re}y\le\Xi\}$, and its \emph{left side} is $\{\operatorname{Re}y=-\tilde C,\ |\operatorname{Im}y|\le\tilde C\}$. Let $\mathcal{Q}_-:=\{y\in\mathcal{Q}:\operatorname{Re}y\le-\Xi_{-}\}$. Let $\mathcal{Y}$ be the component containing $0$ of the open set $\{y\in\mathcal{Q}:|\Phi_0(y)|<R\}$, and let $\mathcal{Z}$ be the component containing $0$ of the open set $\{\zeta:\zeta^n\in\mathcal{Q},\ |E_0(\zeta)|<R\}$.
+
+\begin{lemma}\label{x:lc-sides}
+\begin{enumerate}
+\item[(a)] $|\Phi_0(\Xi+i\tau)|>R+1$ for $0\le\tau\le\tilde C$. Hence the right side of $\mathcal{Q}$ does not meet $\partial\mathcal{Y}$.
+\item[(b)] $|\Phi_0|\ge n/(n+1)-2\varepsilon'$ on the top side of $\mathcal{Q}$ and on $\{\operatorname{Re}y=-\tilde C,\ 0\le\operatorname{Im}y\le\tilde C\}$. Moreover, the function
+\[
+\mathcal{A}(v):=\operatorname{Re}\bigl(e^{-i\pi/n}\Phi_0(v+i\tilde C)\bigr)
+\]
+is strictly increasing on $[-\Xi_{-},\Xi]$, and $n/(n+1)-\varepsilon'\le\mathcal{A}(v)\le|\Phi_0(v+i\tilde C)|$ there. If $v\in[-\Xi_{-},\Xi]$ and $\mathcal{A}(v)\le R-1$, then $|\Phi_0(v+i\tilde C)|<R$.
+\item[(c)] If $\operatorname{Re}y\le-\Xi_{-}$ and $|\operatorname{Im}y|\le\tilde C$, then $|\Phi_0(y)|\le1+\varepsilon'<R-1$. The segment $(-\tilde C,0]$ and the set $\mathcal{Q}_-$ lie in $\mathcal{Y}$.
+\end{enumerate}
+Since $|\Phi_0(\bar y)|=|\Phi_0(y)|$, the bounds on $|\Phi_0|$ in (a) and (b) hold also at the conjugate points; in particular they hold on the whole right side, on the bottom side, and on the whole left side.
+\end{lemma}
+
+\begin{proof}
+(a) Let $y:=\Xi+i\tau$ and $y_0:=\Xi/2+i\tau$, and let $u=v+i\tau$ run along the horizontal segment from $y_0$ to $y$, so that $J_0(u)=(1/n)e^{i\tau}e^v\chi_0(v+i\tau)$. Integrating by parts,
+\[
+\int_{\Xi/2}^{\Xi}e^v\chi_0(v+i\tau)\,dv=e^{\Xi}\chi_0(y)-e^{\Xi/2}\chi_0(y_0)-\int_{\Xi/2}^{\Xi}e^v\chi_0'(v+i\tau)\,dv .
+\]
+For $v\ge\Xi/2$ we have $|v+i\tau|\ge|y|/2$, so $|\chi_0(v+i\tau)|\le2|\chi_0(y)|$, and $|\chi_0'(v+i\tau)|\le|\chi_0(v+i\tau)|/v\le4|\chi_0(y)|/\Xi$. Hence, since $\Xi\ge10$ by~\eqref{x:lc-cond},
+\[
+\Bigl|\int_{\Xi/2}^{\Xi}e^v\chi_0(v+i\tau)\,dv\Bigr|\ \ge\ |\chi_0(y)|\,e^{\Xi}\Bigl(1-\frac4\Xi-2e^{-\Xi/2}\Bigr)\ \ge\ \frac{|\chi_0(y)|\,e^{\Xi}}{2}.
+\]
+On the segment from $0$ to $y_0^{1/n}$ the point $\zeta^n$ runs along the segment from $0$ to $y_0$, and $\operatorname{Re}y_0=\Xi/2>0$; so $|\exp(\zeta^n)|\le e^{\Xi/2}$ there, and $|\Phi_0(y_0)|=|E_0(y_0^{1/n})|\le|y_0|^{1/n}e^{\Xi/2}$. Now $\Phi_0(y)=\Phi_0(y_0)+\int_{y_0}^{y}J_0(u)\,du$, $|\chi_0(y)|=|y|^{1/n-1}$, $|y_0|\le|y|$, and $1\le|y|\le\Xi+\tilde C\le2\tilde C$ by~\eqref{x:lc-cond}. Therefore
+\[
+|\Phi_0(y)|\ \ge\ |y|^{1/n}\Bigl(\frac{e^{\Xi}}{2n|y|}-e^{\Xi/2}\Bigr)\ \ge\ \frac{e^{\Xi}}{8n\tilde C}=8n\tilde C(R+1)\ >\ R+1,
+\]
+because $e^{\Xi/2}=8n\tilde C\sqrt{R+1}\ge8n\tilde C$. Since $|\Phi_0|\le R$ on the closure of $\mathcal{Y}$, the right side does not meet $\partial\mathcal{Y}$.
+
+(b) Let $v\in[-\Xi_{-},\Xi]$. With principal arguments, an argument of $e^{-i\pi/n}J_0(v+i\tilde C)$ is
+\[
+\Bigl(\tilde C-\frac\pi2-\frac\pi{2n}\Bigr)+\Bigl(\frac1n-1\Bigr)\Bigl(\arg(v+i\tilde C)-\frac\pi2\Bigr).
+\]
+By the phase condition~\eqref{x:lc-phase} the first bracket is a multiple of $2\pi$. In the second term, $|\arg(v+i\tilde C)-\pi/2|=\arctan(|v|/\tilde C)\le\max(\Xi_{-},\Xi)/\tilde C\le\delta_R$ by~\eqref{x:lc-cond}. So at the point $v+i\tilde C$
+\[
+\operatorname{Re}\bigl(e^{-i\pi/n}J_0\bigr)\ge\cos(\delta_R)\,|J_0|>0,\qquad
+\bigl|\operatorname{Im}\bigl(e^{-i\pi/n}J_0\bigr)\bigr|\le\tan(\delta_R)\operatorname{Re}\bigl(e^{-i\pi/n}J_0\bigr)\le2\delta_R\operatorname{Re}\bigl(e^{-i\pi/n}J_0\bigr).
+\]
+Since $\frac{d}{dv}\Phi_0(v+i\tilde C)=J_0(v+i\tilde C)$, the function $\mathcal{A}$ is strictly increasing on $[-\Xi_{-},\Xi]$.
+
+To start, $\Phi_0(-\Xi_{-}+i\tilde C)=\Phi_0(-\Xi_{-})+i\int_0^{\tilde C}J_0(-\Xi_{-}+i\tau)\,d\tau$, and $|J_0(-\Xi_{-}+i\tau)|\le e^{-\Xi_{-}}/n$ because $|-\Xi_{-}+i\tau|\ge1$; so this integral has modulus at most $\tilde Ce^{-\Xi_{-}}/n=\varepsilon'/n$. By Lemma~\ref{x:lc-phi0}(b), $e^{-i\pi/n}\Phi_0(-\Xi_{-})$ is real and lies in $[n/(n+1),1]$, since $\Xi_{-}\ge1$. Hence $\mathcal{A}(-\Xi_{-})\ge n/(n+1)-\varepsilon'$ and $|\operatorname{Im}(e^{-i\pi/n}\Phi_0(-\Xi_{-}+i\tilde C))|\le\varepsilon'$. Integrating the two inequalities above from $-\Xi_{-}$ to $v$, and using $\mathcal{A}(-\Xi_{-})>0$, we obtain, for $v\in[-\Xi_{-},\Xi]$,
+\[
+\mathcal{A}(v)\ge\frac n{n+1}-\varepsilon',\qquad \bigl|\operatorname{Im}\bigl(e^{-i\pi/n}\Phi_0(v+i\tilde C)\bigr)\bigr|\le\varepsilon'+2\delta_R\,\mathcal{A}(v).
+\]
+Since $\mathcal{A}(v)$ is the real part of $e^{-i\pi/n}\Phi_0(v+i\tilde C)$, we have $\mathcal{A}(v)\le|\Phi_0(v+i\tilde C)|$. If moreover $\mathcal{A}(v)\le R-1$, then, since $0<\mathcal{A}(v)$ and $\varepsilon'<1/8$,
+\[
+|\Phi_0(v+i\tilde C)|^2\ \le\ (R-1)^2+\Bigl(\frac18+2\delta_RR\Bigr)^2=(R-1)^2+\Bigl(\frac18+\frac{\sqrt R}5\Bigr)^2\ <\ R^2,
+\]
+because $2R-1>1/64+\sqrt R/20+R/25$ for $R\ge3$.
+
+On the part $-\tilde C\le v\le-\Xi_{-}$ of the top side we have $|J_0(v+i\tilde C)|\le e^v/n$, so $|\Phi_0(v+i\tilde C)-\Phi_0(-\Xi_{-}+i\tilde C)|\le e^{-\Xi_{-}}/n\le\varepsilon'$, and hence $|\Phi_0(v+i\tilde C)|\ge\mathcal{A}(-\Xi_{-})-\varepsilon'\ge n/(n+1)-2\varepsilon'$. On the rest of the top side, $|\Phi_0|\ge\mathcal{A}\ge n/(n+1)-\varepsilon'$. On the left side, for $0\le\tau\le\tilde C$, we have $|\Phi_0(-\tilde C+i\tau)-\Phi_0(-\tilde C)|\le\tilde Ce^{-\tilde C}/n\le\varepsilon'$, since $\tilde C\ge\Xi_{-}$ by~\eqref{x:lc-cond}; together with Lemma~\ref{x:lc-phi0}(b) this gives $|\Phi_0(-\tilde C+i\tau)|\ge n/(n+1)-\varepsilon'$.
+
+(c) Let $y=v+i\tau$ with $v\le-\Xi_{-}$ and $0\le\tau\le\tilde C$. On the vertical segment from $v$ to $y$, of length at most $\tilde C$, we have $|u|\ge1$ and so $|J_0(u)|\le e^v/n$. Hence $|\Phi_0(y)-\Phi_0(v)|\le\tilde Ce^v/n\le\tilde Ce^{-\Xi_{-}}/n\le\varepsilon'$, and by Lemma~\ref{x:lc-phi0}(b), $|\Phi_0(y)|\le1+\varepsilon'$; this is less than $R-1$, as $R\ge3$ and $\varepsilon'<1/8$. The lower half follows by conjugation. The segment $(-\tilde C,0]$ lies in $\mathcal{Q}$, contains $0$, and $|\Phi_0|\le1<R$ on it by Lemma~\ref{x:lc-phi0}(b); so it lies in $\mathcal{Y}$. The set $\mathcal{Q}_-$ is connected, lies in $\{y\in\mathcal{Q}:|\Phi_0(y)|<R\}$, and meets this segment; so it lies in $\mathcal{Y}$ as well.
+\end{proof}
+
+\begin{lemma}\label{x:lc-domain}
+\begin{enumerate}
+\item[(a)] $\mathcal{Z}=\{\zeta:\zeta^n\in\mathcal{Y}\}$. The domain $\mathcal{Z}$ is invariant under $\zeta\mapsto\omega\zeta$ and under $\zeta\mapsto\bar\zeta$, and it is bounded and simply connected.
+\item[(b)] The boundary of $\mathcal{Z}$ is a finite union of closed analytic arcs. Hence the Riemann map $\tilde\xi$ of $\D$ onto $\mathcal{Z}$, that is, the conformal map of $\D$ onto $\mathcal{Z}$ with $\tilde\xi(0)=0$ and $\tilde\xi'(0)>0$, which exists by (a), extends continuously to $\overline\D$.
+\item[(c)] The function $\tilde F:=E_0\circ\tilde\xi$ is holomorphic on $\D$ and continuous on $\overline\D$, with $\tilde F(0)=0$ and $\tilde F'=\exp(\tilde\xi^n)\,\tilde\xi'\ne0$ on $\D$.
+\item[(d)] $\tilde\xi(\omega t)=\omega\tilde\xi(t)$. Hence $\tilde\eta(t):=\tilde\xi(t^{1/n})^n$ does not depend on the choice of the $n$-th root, and $\tilde\eta$ is a conformal map of $\D$ onto $\mathcal{Y}$, continuous on $\overline\D$, with $\tilde\eta(0)=0$ and $\tilde\eta'(0)=\tilde\xi'(0)^n$. For $t\in\overline\D$,
+\begin{equation}\label{x:lc-Fbd}
+|\tilde F(t)|=|\Phi_0(\tilde\eta(t^n))| .
+\end{equation}
+Finally,
+\[
+0<\tilde F'(0)=\tilde\xi'(0)\le(4y_R)^{1/n}\le\bigl(8+8\log(nR)\bigr)^{1/n}.
+\]
+\end{enumerate}
+\end{lemma}
+
+The bound on $\tilde F'(0)$ in (d) does not depend on $\tilde C$, and it tends to $1$ as $n\to\infty$ with $R$ fixed.
+
+\begin{proof}
+(a) The map $\zeta\mapsto\zeta^n$ is a covering map of $\C\setminus\{0\}$ onto itself. Let $\zeta\ne0$ with $\zeta^n\in\mathcal{Y}$. A path in $\mathcal{Y}$ from $\zeta^n$ to $0$ that reaches $0$ only at its end point lifts, through this map, to a path from $\zeta$ that tends to $0$ at the end, and along which the $n$-th power stays in $\mathcal{Y}$. Hence the set $\{\zeta:\zeta^n\in\mathcal{Y}\}$ is connected. It contains $0$ and, by~\eqref{x:lc-EPhi0}, lies in $\{\zeta:\zeta^n\in\mathcal{Q},\ |E_0(\zeta)|<R\}$; so it lies in $\mathcal{Z}$. Conversely, the image of $\mathcal{Z}$ under $\zeta\mapsto\zeta^n$ is connected, contains $0$, and lies in $\{y\in\mathcal{Q}:|\Phi_0(y)|<R\}$; so it lies in $\mathcal{Y}$. This proves the first claim, and since $(\omega\zeta)^n=\zeta^n$, it shows that $\mathcal{Z}$ is invariant under $\zeta\mapsto\omega\zeta$. The open set $\{\zeta:\zeta^n\in\mathcal{Q},\ |E_0(\zeta)|<R\}$ is invariant under $\zeta\mapsto\bar\zeta$, because $\mathcal{Q}$ is symmetric under conjugation and $|E_0(\bar\zeta)|=|E_0(\zeta)|$; this map fixes $0$, so it maps $\mathcal{Z}$ onto itself. The domain $\mathcal{Z}$ is bounded because $\mathcal{Q}$ is.
+
+The domain $\mathcal{Z}$ is a component of the intersection of $\{\zeta:\zeta^n\in\mathcal{Q}\}$ with the component of $\{|E_0|<R\}$ that contains $\mathcal{Z}$. The first of these sets is star-shaped about $0$, because $\mathcal{Q}$ is convex and contains $0$; so it is simply connected. Each component of $\{|E_0|<R\}$ is simply connected, by the maximum principle: if a Jordan curve lies in such a component, then $|E_0|<R$ inside the curve, so the inside of the curve lies in that component. Finally, a component of the intersection of two simply connected plane domains is simply connected: if a Jordan curve lies in the component, then its inside lies in both domains, hence in their intersection, and, being connected and meeting the component, it lies in the component. So $\mathcal{Z}$ is simply connected.
+
+(b) The level set $\{|E_0|=R\}$ is a smooth curve, since $E_0'\ne0$ and $E_0\ne0$ on it, and by the implicit function theorem it is locally one analytic arc, so, by compactness, only finitely many of its components meet a given compact set. It contains no arc of the preimage, under $\zeta\mapsto\zeta^n$, of a side of $\mathcal{Q}$. Indeed, along each side of $\mathcal{Q}$ the function $|\Phi_0|^2$ is real-analytic; it is greater than $(R+1)^2$ on the right side, by Lemma~\ref{x:lc-sides}(a), and at most $(1+\varepsilon')^2$ on the parts of the top, bottom and left sides with $\operatorname{Re}y\le-\Xi_{-}$, by Lemma~\ref{x:lc-sides}(c); so it is not identically $R^2$ on any side. Hence the level set meets the preimages of the sides of $\mathcal{Q}$ at only finitely many points of the compact set $\{\zeta:\zeta^n\in\overline{\mathcal{Q}}\}$.
+
+Every point of $\partial\mathcal{Z}$ lies on $\{|E_0|=R\}$ or on the preimage under $\zeta\mapsto\zeta^n$ of a side of $\mathcal{Q}$, since $\mathcal{Z}$ is a component of the open set $\{\zeta:\zeta^n\in\mathcal{Q},\ |E_0(\zeta)|<R\}$. Let $\zeta_1$ be a point of the level set with $\zeta_1^n\in\mathcal{Q}$, and suppose that $\zeta_1$ lies on $\partial\mathcal{Z}$. Near $\zeta_1$ the set $\{|E_0|<R\}$ is one side of the level curve, a half disc; it meets $\mathcal{Z}$ and lies in $\{\zeta:\zeta^n\in\mathcal{Q},\ |E_0(\zeta)|<R\}$, so it lies in $\mathcal{Z}$, and the level arc through $\zeta_1$ lies on $\partial\mathcal{Z}$ near $\zeta_1$. So on each arc of the level set between two consecutive points where it meets the preimages of the sides, the part that lies on $\partial\mathcal{Z}$ is either the whole arc or empty; the same holds, by the same argument with $\{\zeta:\zeta^n\in\mathcal{Q}\}$ in place of $\{|E_0|<R\}$, on the preimages of the sides of $\mathcal{Q}$. Hence $\partial\mathcal{Z}$ is a finite union of closed analytic arcs, and so it is locally connected. By the Carath\'eodory--Torhorst theorem \cite[Chapter~2]{Pommerenke}, $\tilde\xi$ extends continuously to $\overline\D$.
+
+(c) This follows from (b), since $E_0$ is entire and $\tilde\xi'\ne0$ on $\D$.
+
+(d) By (a), $t\mapsto\omega^{-1}\tilde\xi(\omega t)$ is also a conformal map of $\D$ onto $\mathcal{Z}$ with value $0$ and positive derivative at $0$, so by the uniqueness of the Riemann map, $\tilde\xi(\omega t)=\omega\tilde\xi(t)$. Hence $\tilde\eta$ is well defined, and by (a) it is a conformal map of $\D$ onto $\mathcal{Y}$ with $\tilde\eta(0)=0$ and $\tilde\eta'(0)=\tilde\xi'(0)^n$; it is continuous on $\overline\D$ by (b). For $t\in\overline\D$ we have $\tilde\xi(t)^n=\tilde\eta(t^n)$, so~\eqref{x:lc-EPhi0} gives~\eqref{x:lc-Fbd}. Next, $\tilde F'(0)=\exp(0)\,\tilde\xi'(0)=\tilde\xi'(0)>0$. The point $y_R$ lies on $\partial\mathcal{Y}$: the segment $[0,y_R)$ lies in $\mathcal{Q}$ by~\eqref{x:lc-yR}, and in $\{|\Phi_0|<R\}$ by Lemma~\ref{x:lc-phi0}(a), so it lies in $\mathcal{Y}$; and $|\Phi_0(y_R)|=R$. By Koebe's quarter theorem (recalled in Section~1), $\mathcal{Y}=\tilde\eta(\D)$ contains the disc of radius $\tilde\eta'(0)/4$ about $0$, so $\tilde\eta'(0)\le4\dist(0,\partial\mathcal{Y})\le4y_R$. Hence $\tilde F'(0)=\tilde\eta'(0)^{1/n}\le(4y_R)^{1/n}$, and Lemma~\ref{x:lc-phi0}(a) gives the last bound.
+\end{proof}
+
+\begin{lemma}\label{x:lc-low}
+There is exactly one $v_1\in(-\Xi_{-},\Xi)$ with $\mathcal{A}(v_1)=R-1$. Let $\mathcal{U}$ be the path that runs from $v_1-i\tilde C$ along the bottom side of $\mathcal{Q}$ to the corner $-\tilde C-i\tilde C$, up the left side to the corner $-\tilde C+i\tilde C$, and along the top side to $v_1+i\tilde C$; the two corners belong to $\mathcal{U}$, and its two end points $v_1\pm i\tilde C$ do not.
+\begin{enumerate}
+\item[(a)] Every point $y$ of $\partial\mathcal{Y}$ with $|\Phi_0(y)|<R-1$ lies on $\mathcal{U}$.
+\item[(b)] $|\Phi_0|<R$ on $\mathcal{U}$, and $\mathcal{U}\subset\partial\mathcal{Y}$. More precisely, for every $y_1\in\mathcal{U}$ there is $r_2>0$ with
+\[
+\mathcal{Y}\cap\{|y-y_1|<r_2\}=\mathcal{Q}\cap\{|y-y_1|<r_2\},
+\]
+a half disc, or a quarter disc if $y_1$ is one of the two corners.
+\item[(c)] Every point of $\mathcal{U}$ is the image under $\tilde\eta$ of exactly one point of $\T$. The set $I$ of these points of $\T$ is one open arc of $\T$; it is symmetric under conjugation and contains $-1$, and $\tilde\eta$ maps $I$ homeomorphically onto $\mathcal{U}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{x:lc-sides}(b), $\mathcal{A}$ is continuous and strictly increasing on $[-\Xi_{-},\Xi]$. By Lemma~\ref{x:lc-sides}(b) and~(c), $\mathcal{A}(-\Xi_{-})\le|\Phi_0(-\Xi_{-}+i\tilde C)|\le1+\varepsilon'<R-1$. And $\mathcal{A}(\Xi)>R-1$: by Lemma~\ref{x:lc-sides}(a), $|\Phi_0(\Xi+i\tilde C)|>R+1$, while $\mathcal{A}(\Xi)\le R-1$ would give $|\Phi_0(\Xi+i\tilde C)|<R$ by Lemma~\ref{x:lc-sides}(b). So there is exactly one $v_1\in(-\Xi_{-},\Xi)$ with $\mathcal{A}(v_1)=R-1$.
+
+(a) Let $y\in\partial\mathcal{Y}$ with $|\Phi_0(y)|<R-1$. Since $\mathcal{Y}$ is a component of the open set $\{y\in\mathcal{Q}:|\Phi_0(y)|<R\}$, a point of $\partial\mathcal{Y}$ that lies in $\mathcal{Q}$ lies on the level set $\{|\Phi_0|=R\}$; so $y$ is not in $\mathcal{Q}$, and $y$ lies on a side of $\mathcal{Q}$. It is not on the right side, by Lemma~\ref{x:lc-sides}(a). The points of the left side, and the points of the top and bottom sides with real part at most $-\Xi_{-}$, lie on $\mathcal{U}$, since $v_1>-\Xi_{-}$. If $y=v+i\tilde C$ with $v\in[-\Xi_{-},\Xi]$, then $\mathcal{A}(v)\le|\Phi_0(y)|<R-1=\mathcal{A}(v_1)$, so $v<v_1$ and $y\in\mathcal{U}$. The same holds on the bottom side, by conjugation. So $y\in\mathcal{U}$.
+
+(b) On $\mathcal{U}$ we have $|\Phi_0|<R$: on the left side and where $\operatorname{Re}y\le-\Xi_{-}$ by Lemma~\ref{x:lc-sides}(c), and at the points $v\pm i\tilde C$ with $-\Xi_{-}\le v<v_1$ by Lemma~\ref{x:lc-sides}(b), since $\mathcal{A}(v)<R-1$ there. So every $y_1\in\mathcal{U}$ has a neighbourhood $\mathcal{Q}\cap\{|y-y_1|<r_2\}$ in $\mathcal{Q}$ on which $|\Phi_0|<R$. These neighbourhoods, together with $\mathcal{Q}_-$, form a connected subset of $\{y\in\mathcal{Q}:|\Phi_0(y)|<R\}$ that meets $\mathcal{Y}$: the half discs are chained along $\mathcal{U}$, since two overlapping discs centred on a line meet inside the open half-plane, and the chain meets $\mathcal{Q}_-$, which lies in $\mathcal{Y}$ by Lemma~\ref{x:lc-sides}(c). So these neighbourhoods lie in $\mathcal{Y}$, and $\mathcal{U}$ lies on $\partial\mathcal{Y}$. Since $\mathcal{Y}\subset\mathcal{Q}$, this gives $\mathcal{Y}\cap\{|y-y_1|<r_2\}=\mathcal{Q}\cap\{|y-y_1|<r_2\}$.
+
+(c) Fix $y_1\in\mathcal{U}$ and $r_2$ as in (b). As $y$ tends, inside $\mathcal{Q}\cap\{|y-y_1|<r_2\}$, to a point of a side of $\mathcal{Q}$, it tends to $\partial\mathcal{Y}$, so $|\tilde\eta^{-1}(y)|\to1$. By the Schwarz reflection principle, applied after the change of variable $y\mapsto(y-y_1)^2$ if $y_1$ is a corner, $\tilde\eta^{-1}$ extends continuously to the side or sides of $\mathcal{Q}$ near $y_1$, and analytically at the points that are not corners. Suppose that $\tilde\eta(t_1)=\tilde\eta(t_2)=y_1$ with $t_1,t_2\in\T$, and let $t$ tend to $t_j$ along the radius. Then $\tilde\eta(t)\to y_1$ from inside $\mathcal{Q}\cap\{|y-y_1|<r_2\}$, so $t=\tilde\eta^{-1}(\tilde\eta(t))$ tends to the value at $y_1$ of the extended $\tilde\eta^{-1}$. Hence $t_1=t_2$. The extended $\tilde\eta^{-1}$ is continuous on $\mathcal{U}$, with values in $\T$; it is injective there, because $\tilde\eta$, being continuous on $\overline\D$, maps its value at $y$ back to $y$. In particular every point of $\mathcal{U}$ has a preimage on $\T$, and by the above only one. Since $\mathcal{U}$ is homeomorphic to an open interval, invariance of domain in dimension one shows that the image $I$ of $\mathcal{U}$ is one open arc of $\T$, and that $\tilde\eta^{-1}:\mathcal{U}\to I$ is a homeomorphism. Since $\mathcal{Y}$ is symmetric under conjugation, by Lemma~\ref{x:lc-domain}(a), and $\tilde\eta'(0)>0$, the map $\tilde\eta$ commutes with conjugation; as $\mathcal{U}$ is symmetric under conjugation, so is $I$. Finally, since $\tilde\eta$ commutes with conjugation, it maps the diameter $(-1,1)$ onto $\mathcal{Y}\cap\mathbb{R}=(-\tilde C,y_R)$ (by Lemma~\ref{x:lc-phi0}(a), $\Phi_0\ge R$ on $[y_R,\Xi)$), increasingly, as $\tilde\eta'(0)>0$; so it maps the radius $(-1,0]$ onto the segment $(-\tilde C,0]$, which lies in $\mathcal{Y}$ by Lemma~\ref{x:lc-sides}(c). Hence $\tilde\eta(-1)=-\tilde C$, and $-1\in I$.
+\end{proof}
+
+\begin{lemma}\label{x:lc-size}
+\begin{enumerate}
+\item[(a)] Let $|I|$ be the length of the arc $I$. Then
+\[
+\frac{|I|}{2\pi}\ \le\ \frac4\pi\sqrt{\frac{y_R}{\tilde C-y_R}} .
+\]
+Since $y_R$ does not depend on $\tilde C$, the right-hand side tends to $0$ as $\tilde C\to\infty$.
+\item[(b)] The set $\{t\in\T:t^n\in I\}$ is the union of $n$ open arcs of length $|I|/n$, centred at the $n$-th roots of $-1$. For $t\in\T$ off these arcs, $|\tilde F(t)|\ge R-1$; for $t$ on them, $|\tilde F(t)|\ge n/(n+1)-2\varepsilon'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Every point $y$ of $\mathcal{U}$ satisfies $|y|\ge\tilde C$, since $\mathcal{U}$ lies on the left, top and bottom sides of $\mathcal{Q}$. By Lemma~\ref{x:lc-phi0}(a), $\Phi_0\ge R$ on $[y_R,\infty)$, so $\mathcal{Y}$ lies in the slit plane $\C\setminus[y_R,\infty)$. Inside the disc $\{|y|<\tilde C\}$ the boundary of $\mathcal{Y}$ consists only of points of the level set $\{|\Phi_0|=R\}$, because the only side of $\mathcal{Q}$ that meets this disc is the right side, which does not meet $\partial\mathcal{Y}$ by Lemma~\ref{x:lc-sides}(a). Let $\mathcal{Y}_0$ be the component containing $0$ of $\mathcal{Y}\cap\{|y|<\tilde C\}$. Let $\varpi$ be the harmonic function on $\mathcal{Y}$ such that $\varpi\circ\tilde\eta$ is the Poisson integral, on $\D$, of the indicator function of $I$. This is the harmonic measure of $\mathcal{U}$ in $\mathcal{Y}$; we have $0\le\varpi\le1$ and $\varpi(0)=|I|/(2\pi)$.
+
+We find the boundary values of $\varpi$ on $\mathcal{Y}_0$. A boundary point of $\mathcal{Y}_0$ inside the disc $\{|y|<\tilde C\}$ is a boundary point of $\mathcal{Y}$. Let $y_2\in\partial\mathcal{Y}$ with $|y_2|<\tilde C$, and let $y\to y_2$ in $\mathcal{Y}$. Since $\tilde\eta$ is continuous on $\overline\D$, the limit points of $\tilde\eta^{-1}(y)$ lie in the set of points of $\T$ that $\tilde\eta$ maps to $y_2$. This set is closed, and it does not meet the closure $\overline I$ of $I$, because $\tilde\eta(\overline I)=\overline{\mathcal{U}}$ lies in $\{|y|\ge\tilde C\}$. Since the Poisson integral of the indicator function of $I$ tends to $0$ at the points of $\T\setminus\overline I$, we get $\varpi(y)\to0$. On the circle $\{|y|=\tilde C\}$ we have $\varpi\le1$. The point $\tilde C$, where the slit $[y_R,\infty)$ meets this circle, is not in the closure of $\mathcal{Y}$, since $\Phi_0(\tilde C)>R$ by Lemma~\ref{x:lc-phi0}(a) and~\eqref{x:lc-yR}. Let $\varpi_1$ be the harmonic measure of the circle $\{|y|=\tilde C\}$ in the slit disc $\{|y|<\tilde C\}\setminus[y_R,\tilde C)$, that is, the bounded harmonic function there with boundary values $1$ on the circle and $0$ on the slit $[y_R,\tilde C)$. By the maximum principle, $\varpi\le\varpi_1$ on $\mathcal{Y}_0$.
+
+It remains to bound $\varpi_1(0)$. The map $z=\sqrt{y-y_R}$, with values in the upper half-plane, sends $0$ to $z_*:=i\sqrt{y_R}$, the slit to the real axis, and $\{|y|\ge\tilde C\}$ into $\{|z|\ge r_{\tilde C}\}$, where $r_{\tilde C}:=\sqrt{\tilde C-y_R}$. So the image of this slit disc contains the half disc $\{|z|<r_{\tilde C},\ \operatorname{Im}z>0\}$.
+By \eqref{x:lc-cond} and \eqref{x:lc-yR}, $\tilde C\ge10\sqrt R\,\Xi>2\Xi>2y_R$, so $|z_*|=\sqrt{y_R}<r_{\tilde C}$ and $z_*$ lies in the half disc.
+Hence $\varpi_1(0)$ is at most the harmonic measure at $z_*$ of the semicircle $\{|z|=r_{\tilde C},\ \operatorname{Im}z>0\}$ in this half disc. The map $z\mapsto(r_{\tilde C}+z)/(r_{\tilde C}-z)$ sends this half disc onto the open first quadrant, the semicircle onto the positive imaginary axis, and the diameter onto the positive real axis; in the quadrant the harmonic measure of the positive imaginary axis is $2/\pi$ times the argument, and the image of $z_*$ has argument $2\arctan(\sqrt{y_R}/r_{\tilde C})$. Hence
+\[
+\frac{|I|}{2\pi}=\varpi(0)\ \le\ \varpi_1(0)\ \le\ \frac4\pi\arctan\frac{\sqrt{y_R}}{r_{\tilde C}}\ \le\ \frac4\pi\sqrt{\frac{y_R}{\tilde C-y_R}} .
+\]
+
+(b) The map $\tilde\eta$, continuous on $\overline\D$, maps $\T$ into $\partial\mathcal{Y}$. Let $t\in\T$. If $t^n\notin I$, then $\tilde\eta(t^n)\notin\mathcal{U}$, because by Lemma~\ref{x:lc-low}(c) the only preimage on $\T$ of a point of $\mathcal{U}$ lies in $I$; so $|\Phi_0(\tilde\eta(t^n))|\ge R-1$ by Lemma~\ref{x:lc-low}(a), since $\tilde\eta(t^n)\in\partial\mathcal{Y}$. If $t^n\in I$, then $\tilde\eta(t^n)\in\mathcal{U}$, and $|\Phi_0|\ge n/(n+1)-2\varepsilon'$ on $\mathcal{U}$ by Lemma~\ref{x:lc-sides}(b) and conjugation. By~\eqref{x:lc-Fbd} this gives the two bounds for $|\tilde F(t)|$. Since $I$ is an open arc, symmetric under conjugation and containing $-1$, it is centred at $-1$; so $\{t\in\T:t^n\in I\}$ consists of $n$ open arcs of length $|I|/n$, centred at the $n$-th roots of $-1$.
+\end{proof}
+
+\begin{proposition}\label{x:lc-prop}
+Let $R\ge3$, $\varepsilon\in(0,1)$, and let $n\ge8$ be an integer with
+\[
+\bigl(8+8\log(nR)\bigr)^{1/n}\le1+\varepsilon,\qquad \frac n{n+1}\ge1-\frac\varepsilon2 .
+\]
+Let $P$ be the set of $n$-th roots of $-1$. For every $\theta>0$ there are a function $\tilde F$, holomorphic on $\D$ with $\tilde F(0)=0$ and $\tilde F'\ne0$ on $\D$, and a number $r_0\in(0,1)$, such that $0<\tilde F'(0)\le1+\varepsilon$ and, for every $t$ with $r_0<|t|<1$,
+\[
+|\tilde F(t)|\ge R-2,\qquad\text{or else both}\quad|\tilde F(t)|\ge1-\varepsilon\quad\text{and}\quad\dist(t,P)<\theta .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon':=\varepsilon/8$, so that $\varepsilon'\in(0,1/8)$. By Lemma~\ref{x:lc-size}(a) we can take $\tilde C$ so large that it satisfies~\eqref{x:lc-phase} and~\eqref{x:lc-cond}, and that $|I|/n<\theta$. Let $\tilde F$ be the function of Lemma~\ref{x:lc-domain}(c). By Lemma~\ref{x:lc-domain}(c) and~(d) and the hypothesis on $n$, it is holomorphic on $\D$, $\tilde F(0)=0$, $\tilde F'\ne0$ on $\D$, and $0<\tilde F'(0)\le(8+8\log(nR))^{1/n}\le1+\varepsilon$. By Lemma~\ref{x:lc-size}(b), on $\T$ we have $|\tilde F|\ge R-1$ off $n$ open arcs, and $|\tilde F|\ge n/(n+1)-2\varepsilon'\ge1-\varepsilon/2-\varepsilon/4$ on them. Each of these arcs has length less than $\theta$, so each of its points is within distance $\theta/2$ of its centre, which is a point of $P$. Since $\tilde F$ is uniformly continuous on $\overline\D$, we can choose $r_0\in(0,1)$ such that $|\tilde F(t)-\tilde F(t/|t|)|<\varepsilon/4$ and $|t-t/|t||<\theta/2$ for $r_0<|t|<1$. Let $r_0<|t|<1$. If $t/|t|$ lies off the $n$ arcs, then $|\tilde F(t)|>R-1-\varepsilon/4\ge R-2$. Otherwise $|\tilde F(t)|>1-\varepsilon$ and $\dist(t,P)<\theta/2+\theta/2=\theta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general} from Proposition~\ref{x:lc-prop}]
+Let $g$ be as in Theorem~\ref{thm:general}, let $B:=\sup_\D|g|$, so that $B\ge|g(1)|$, and let $R:=2+2B/|g(1)|\ge4$. Let $\varepsilon\in(0,1)$. Choose an integer $n\ge8$ with $(8+8\log(nR))^{1/n}\le1+\varepsilon$ and $n/(n+1)\ge1-\varepsilon/2$; this is possible because both left-hand sides tend to $1$ as $n\to\infty$ with $R$ fixed. Let $P$ be the set of $n$-th roots of $-1$; it does not contain $1$. Proposition~\ref{prop:W}, with this $\varepsilon$ and this $P$, gives a univalent function $W$ on $\D$ with $W(0)=0$, $|W'(0)|\ge1-\varepsilon$ and $|W|\le2B$ on $\D$, and a number $\theta_0>0$ such that $|W(t)|<(1+\varepsilon)|g(1)|$ for every $t\in\D$ with $\dist(t,P)<\theta_0$. Proposition~\ref{x:lc-prop}, with these $R$, $\varepsilon$ and $n$ and with $\theta:=\theta_0$, gives $\tilde F$ and $r_0$. Fix $\rho\in(r_0,1)$ and let $|t|=\rho$.
+\begin{itemize}
+\item If $\dist(t,P)<\theta_0$, then $|W(t)|<(1+\varepsilon)|g(1)|$, and $|\tilde F(t)|\ge\min(R-2,1-\varepsilon)=1-\varepsilon$, as $R-2\ge2$. So $|\tilde F(t)|/|W(t)|>(1-\varepsilon)/((1+\varepsilon)|g(1)|)$.
+\item If $\dist(t,P)\ge\theta_0$, then the second alternative of Proposition~\ref{x:lc-prop} is excluded, so $|\tilde F(t)|\ge R-2=2B/|g(1)|$, while $|W(t)|\le2B$. So $|\tilde F(t)|/|W(t)|\ge1/|g(1)|>(1-\varepsilon)/((1+\varepsilon)|g(1)|)$.
+\end{itemize}
+So Lemma~\ref{lem:pair} applies to $\tilde F$ and $W$ with $s:=(1-\varepsilon)|W'(0)|/((1+\varepsilon)|g(1)|\tilde F'(0))$: for all $t$ with $|t|=\rho$ we have $|\tilde F(t)|\,|W'(0)|>s\,\tilde F'(0)\,|W(t)|$. Using $|W'(0)|\ge1-\varepsilon$ and $\tilde F'(0)\le1+\varepsilon$,
+\[
+K^*\ >\ s\ \ge\ \Bigl(\frac{1-\varepsilon}{1+\varepsilon}\Bigr)^{2}\frac1{|g(1)|}.
+\]
+Letting $\varepsilon\to0$ gives $K^*\ge1/|g(1)|$.
+\end{proof}
+
+The choices are made in this order: $g$ (and so $B$ and $R$), $\varepsilon$, $n$, $P$, then $W$ and $\theta_0$, then $\theta:=\theta_0$, then $\tilde C$ inside the proof of Proposition~\ref{x:lc-prop}, and finally $r_0$ and $\rho$. None of them depends on a later one.
+
+\section{A third proof: a Riemann map with hairs}\label{sec:hairs}
+
+In this section we prove, for every bounded Jordan domain $U$ with $0\in U$, the inequality $K^*\ge|G'(0)|/\dist(0,\partial U)$, where $G$ is a conformal map of $\D$ onto $U$ with $G(0)=0$ (Theorem~\ref{hairs:thm}); a suitable choice of $U$ then gives Theorem~\ref{thm:main} again. This inequality is Corollary~\ref{cor:jordan}, a consequence of Theorem~\ref{thm:general}. What is new here is the proof, which uses neither Theorem~\ref{thm:general} nor Propositions~\ref{prop:W} and~\ref{prop:F}. The function $F$ is built from the entire function $E_0$ of Section~\ref{sec:F} after an $n$-th root change of variable onto a domain $Y_L$, and $W$ is the Riemann map of $U$ with $n$ thin hairs attached. We reuse Proposition~\ref{prop:bridge} through Lemma~\ref{lem:pair}, and the injectivity argument of Step~2 in the proof of Proposition~\ref{prop:F}.
+
+\subsection*{Notation in this section}
+Throughout, $n\ge8$ is an integer and $b_1,\dots,b_n$ are the $n$-th roots of $-1$. As in Section~\ref{sec:F}, $E_0$ is the entire function with $E_0(0)=0$ and $E_0'(\xi)=\exp(\xi^n)$. $U$ is a bounded Jordan domain with $0\in U$, $G:\D\to U$ is conformal with $G(0)=0$, and $d_U:=\dist(0,\partial U)$; $k$ and $\delta$ are as in Section~\ref{sec:proof}. The letter $s$ has the meaning of Lemmas~\ref{lem:pair} and~\ref{hairs:lem-pair}. The functions $\Phi_0$ and $\Phi_1$ below, in the plane of the variable $y=\xi^n$, replace $\Phi$ of Section~\ref{sec:F}, and the radius $L$ is a large parameter, chosen last by a condition on a phase. The letters $n$ and $R$ have the roles they have in Sections~\ref{sec:F} and~\ref{sec:proof}, with values chosen anew here, and $\lambda$ is the angular half-width of the hairs.
+We write $o(1)$ for a quantity that tends to $0$ as $L\to\infty$, with $n$ and $R$ fixed, uniformly in all other variables; from the end of the proof of Lemma~\ref{hairs:lem-cross} on, $L$ runs along the sequence chosen there.
+
+\subsection*{Reduction to a pair of functions continuous on the closed disc}
+The following variant of Lemma~\ref{lem:pair} asks for the inequality on the unit circle itself.
+
+\begin{lemma}\label{hairs:lem-pair}
+Let $F$ and $W$ be continuous on $\overline\D$ and holomorphic on $\D$, with $F(0)=W(0)=0$ and $F'\neq0$ on $\D$, and suppose that $W$ is a homeomorphism of $\overline\D$ onto the closure of a Jordan domain. If $s>0$ and
+\[
+|F(t)|\,|W'(0)|\ \ge\ s\,|F'(0)|\,|W(t)|\qquad\text{for all }t\in\T,
+\]
+then $K^*\ge s$.
+\end{lemma}
+
+\begin{proof}
+The map $W$ is holomorphic and injective on $\D$, so it is univalent there, with $W(0)=0$; and $F'(0)\ne0$. For $0<\rho<1$ the set $\Omega_\rho:=W(\rho\D)$ is an analytic Jordan domain, and $f:=(W'(0)/F'(0))\,F\circ W^{-1}$ is holomorphic near $\overline{\Omega_\rho}$, with $f'\neq0$, $f(0)=0$ and $f'(0)=1$, as in the proof of Lemma~\ref{lem:pair}. At $z=W(t)\in\partial\Omega_\rho$, $|t|=\rho$, we have
+\[
+\Bigl|\frac{f(z)}{z}\Bigr|=\Bigl|\frac{W'(0)}{F'(0)}\Bigr|\,\frac{|F(t)|}{|W(t)|}.
+\]
+Since $W$ is injective on $\overline\D$ and $W(0)=0$, $W$ has no zero on $\overline\D\setminus\{0\}$. So the right-hand side is a continuous function of $t$ on the closed annulus $\{\tfrac12\le|t|\le1\}$, hence uniformly continuous there, and its values on the circle $|t|=\rho$ tend uniformly to its values on $\T$ as $\rho\to1$. On $\T$ these values are at least $s$, by hypothesis. Let $0<s'<s$. Then for $\rho$ close to $1$ the right-hand side exceeds $s'$ on $|t|=\rho$, and Lemma~\ref{lem:pair} gives $K^*>s'$. Since $s'<s$ was arbitrary, $K^*\ge s$.
+\end{proof}
+
+\subsection*{The function $E_0$ in the variable $y=\xi^n$}
+The function $E_0$ has $E_0'\neq0$ everywhere, and $E_0(\omega\xi)=\omega E_0(\xi)$ whenever $\omega^n=1$. On $\C\setminus(-\infty,0]$, with principal branches and the substitution $\xi=u^{1/n}$, put, as in Section~\ref{x:lc-sec},
+\[
+\Phi_0(y):=E_0(y^{1/n})=\frac1n\int_0^y e^u\,u^{1/n-1}\,du .
+\]
+The function $\Phi_0$ jumps across the negative axis, but since $\Phi_0(\bar y)=\overline{\Phi_0(y)}$, its modulus $|\Phi_0|$ extends continuously to all of $\C$. On the negative axis we use the boundary values of $\Phi_0$ from above. Let
+\[
+v_+:=e^{i\pi/n}\int_0^\infty\exp(-u^n)\,du,\qquad\text{so that}\quad |v_+|=\int_0^\infty\exp(-u^n)\,du\le1 .
+\]
+Here $|v_+|\le1$ because, with $s=u^n$ and an integration by parts, the integral is $\int_0^\infty s^{1/n}e^{-s}\,ds$, which is at most $\bigl(\int_0^\infty s\,e^{-s}\,ds\bigr)^{1/n}=1$ by Jensen's inequality.
+
+\begin{lemma}\label{hairs:lem-Phi}
+\begin{enumerate}
+\item[(a)] As $y\to-\infty$ along the negative axis, $\Phi_0(y)\to v_+$. For $\operatorname{Im}y\ge0$ the function $\Phi_1:=\Phi_0-v_+$ is given by
+\[
+\Phi_1(y)=\frac1n\int_{-\infty}^y e^u\,u^{1/n-1}\,du,
+\]
+the integral being taken along the horizontal half-line that ends at $y$; and
+\[
+\Phi_1(y)=\frac1n\,e^y\,y^{1/n-1}\Bigl(1+O\bigl(\tfrac1{|y|}\bigr)\Bigr)\qquad\text{for }\operatorname{Im}y\ge\tfrac{|y|}2 ,
+\]
+where the term $O(1/|y|)$ has modulus at most $4/|y|$. For $\operatorname{Im}y\le0$ the same statements hold after complex conjugation.
+\item[(b)] $|\Phi_0(y)|\le2$ for every $y$ with $\operatorname{Re}y\le1$ and $\operatorname{Im}y\ge0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $y<0$ the boundary value from above is $\Phi_0(y)=E_0(|y|^{1/n}e^{i\pi/n})$, a value of $E_0$ on the ray $\arg\xi=\pi/n$, on which $\xi^n=-|\xi|^n$. So
+\[
+\Phi_0(y)=e^{i\pi/n}\int_0^{|y|^{1/n}}\exp(-u^n)\,du\ \longrightarrow\ v_+\qquad(y\to-\infty).
+\]
+Next let $x<0$ and $\tau>0$. The difference $\Phi_0(x+i\tau)-\Phi_0(x)$, with the boundary value from above at $x$, is $\frac1n$ times the integral of $e^uu^{1/n-1}$ along the vertical segment from $x$ to $x+i\tau$. On this segment $|e^u|=e^x$ and $|u|\ge|x|$, so the difference has modulus at most $\tau\,e^x|x|^{1/n-1}/n$, which tends to $0$ as $x\to-\infty$. With the limit on the negative axis, this gives $\Phi_0(x+i\tau)\to v_+$ as $x\to-\infty$, for every $\tau>0$. For $\tau=\operatorname{Im}y>0$ the integral along the horizontal half-line $\{\operatorname{Im}u=\tau,\ \operatorname{Re}u\le\operatorname{Re}y\}$ converges absolutely, since $|e^uu^{1/n-1}|\le e^{\operatorname{Re}u}\tau^{1/n-1}$ there; for $\operatorname{Im}y=0$ we use boundary values from above, and the integrand is integrable at $u=0$. For $\operatorname{Im}y\ge0$ this gives the stated integral for $\Phi_1(y)=\Phi_0(y)-v_+$, along the horizontal half-line ending at $y$. Integrating by parts, since $\frac{d}{du}\bigl(e^uu^{1/n-1}\bigr)=e^uu^{1/n-1}-(1-\frac1n)e^uu^{1/n-2}$ and $e^uu^{1/n-1}\to0$ at the left end,
+\[
+\Phi_1(y)=\frac1n\,e^y\,y^{1/n-1}+\frac1n\Bigl(1-\frac1n\Bigr)\int_{-\infty}^y e^u\,u^{1/n-2}\,du .
+\]
+If $\operatorname{Im}y\ge|y|/2$, every point $u$ of the half-line has $|u|\ge\operatorname{Im}u=\operatorname{Im}y\ge|y|/2$, so $|u|^{1/n-2}\le(|y|/2)^{1/n-2}\le4|y|^{1/n-2}$; and the integral of $|e^u|$ along the half-line is $e^{\operatorname{Re}y}$. So the last integral has modulus at most $4|y|^{1/n-2}e^{\operatorname{Re}y}$, which is $4/|y|$ times $|e^y\,y^{1/n-1}|$. Since the last integral carries the factor $\frac1n(1-\frac1n)$ and the main term the factor $\frac1n$, this is the stated formula, with an $O$-term of modulus at most $(1-\frac1n)\frac4{|y|}\le\frac4{|y|}$. For $\operatorname{Im}y\le0$ we use $\Phi_0(\bar y)=\overline{\Phi_0(y)}$.
+
+(b) For $|y|\le2$ we use the series
+\[
+\Phi_0(y)=\sum_{\nu\ge0}\frac{y^{\nu+1/n}}{\nu!\,(n\nu+1)},
+\]
+obtained by integrating $\exp(\xi^n)=\sum_\nu\xi^{n\nu}/\nu!$ term by term. It gives
+\[
+|\Phi_0(y)|\le2^{1/n}\Bigl(1+\sum_{\nu\ge1}\frac{2^\nu}{\nu!\,(n+1)}\Bigr)\le2^{1/8}\Bigl(1+\frac{e^2-1}{9}\Bigr)<2 .
+\] For $|y|>2$ the horizontal half-line ending at $y$ has $|u|\ge1$ at all its points: either $\operatorname{Im}y\ge1$, and then $|u|\ge\operatorname{Im}u\ge1$; or $\operatorname{Im}y<1$, and then $(\operatorname{Re}y)^2>3$ and $\operatorname{Re}y\le1$ give $\operatorname{Re}y<-\sqrt3$, so $|u|\ge|\operatorname{Re}u|>\sqrt3$. Hence, by (a), $|\Phi_1(y)|\le\frac1n\,e^{\operatorname{Re}y}\le e/n$, and $|\Phi_0(y)|\le|v_+|+e/n\le1+e/8<2$.
+\end{proof}
+
+\subsection*{The domain $Y_L$ and the function $F_L$}
+Fix $R>3$, let $x_0:=\log(2nR)$, and let
+\[
+Y:=\{y\in\C:\ \operatorname{Re}y<x_0+\log(1+|y|)\}.
+\]
+On each ray from $0$, the function $\operatorname{Re}y-\log(1+|y|)-x_0$ is a convex function of $|y|$ (a linear function minus a concave one), and it is negative at $y=0$. So on each ray it is negative on an initial segment, possibly the whole ray, and positive beyond it. Hence $Y$ is star-shaped about $0$; it is also symmetric in the real axis. For a point $\hat y$ with $|\hat y|=1$ let $\operatorname{rad}_Y(\hat y)\in(0,\infty]$ be the length of that initial segment on the ray through $\hat y$. Let $x_+$ be the boundary point of $Y$ on the positive axis, so that
+\[
+x_+=x_0+\log(1+x_+).
+\]
+For $L>x_+$ let $Y_L:=Y\cap\{|y|<L\}$. It is a Jordan domain, since its radial function $\min(L,\operatorname{rad}_Y)$ is continuous. Indeed, let $|\hat y|=1$. If $\operatorname{Re}\hat y>0$, the function $\ell\mapsto\ell\operatorname{Re}\hat y-\log(1+\ell)-x_0$ on $[0,\infty)$ is convex, equals $-x_0$ at $\ell=0$ and tends to $\infty$; so it has exactly one zero, $\operatorname{rad}_Y(\hat y)$, and by convexity its derivative there is at least $x_0/\operatorname{rad}_Y(\hat y)>0$. By the implicit function theorem, $\operatorname{rad}_Y$ is continuous on $\{\operatorname{Re}\hat y>0\}$. Moreover $\operatorname{rad}_Y(\hat y)\ge x_0/\operatorname{Re}\hat y$, which tends to $\infty$ as $\operatorname{Re}\hat y$ decreases to $0$, and $\operatorname{rad}_Y=\infty$ where $\operatorname{Re}\hat y\le0$. So $\min(L,\operatorname{rad}_Y)$ is continuous. The boundary of $Y_L$ consists of two arcs: the \emph{exit curve} $\{\operatorname{Re}y=x_0+\log(1+|y|),\ |y|\le L\}$ and the \emph{outer arc} $\{|y|=L,\ \operatorname{Re}y\le x_0+\log(1+L)\}$. Both are symmetric in the real axis; the outer arc contains $-L$, and the two arcs meet at the two \emph{corners}, the points with $|y|=L$ and $\operatorname{Re}y=x_0+\log(1+L)$.
+
+Let $\eta_L:\D\to Y_L$ be the conformal map with $\eta_L(0)=0$ and $\eta_L'(0)>0$. By the symmetry of $Y_L$ and the uniqueness of this map, $\eta_L$ is real on $(-1,1)$. By Carath\'eodory's theorem \cite{Caratheodory} it extends to a homeomorphism of $\overline\D$ onto $\overline{Y_L}$; it maps $[-1,1]$ increasingly onto $\overline{Y_L}\cap\mathbb R=[-L,x_+]$, so $\eta_L(-1)=-L$. Let also $\eta_Y:\D\to Y$ be the conformal map with $\eta_Y(0)=0$ and $\eta_Y'(0)>0$. Since $Y_L\subset Y$, Schwarz's lemma applied to $\eta_Y^{-1}\circ\eta_L$ gives $\eta_L'(0)\le\eta_Y'(0)$; and since $x_+\notin Y$, Koebe's theorem gives $\eta_Y'(0)\le4x_+$. So
+\begin{equation}\label{hairs:eq-etaM}
+0<\eta_L'(0)\le4x_+ .
+\end{equation}
+The quotient $\eta_L(t)/t$ is continuous and has no zero on $\overline\D$ (its value at $0$ is $\eta_L'(0)$), so we can define the $n$-th root transform
+\[
+\xi_L(t):=t\left(\frac{\eta_L(t^n)}{t^n}\right)^{1/n}\qquad(t\in\overline\D),
+\]
+with the branch that is positive at $t=0$, and put
+\[
+F_L:=E_0\circ\xi_L .
+\]
+
+\begin{lemma}\label{hairs:lem-FM}
+The function $\xi_L$ is continuous on $\overline\D$, holomorphic and injective on $\D$, and satisfies $\xi_L(t)^n=\eta_L(t^n)$ and $\xi_L(\omega t)=\omega\,\xi_L(t)$ for $\omega^n=1$. The function $F_L$ is continuous on $\overline\D$ and holomorphic on $\D$, and
+\[
+F_L'=\exp(\xi_L^n)\,\xi_L'\neq0\ \text{ on }\D,\qquad F_L(0)=0,\qquad 0<F_L'(0)=\eta_L'(0)^{1/n}\le(4x_+)^{1/n},
+\]
+\begin{equation}\label{hairs:eq-FPhi}
+|F_L(t)|=|\Phi_0(\eta_L(t^n))|\qquad(t\in\overline\D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The two identities for $\xi_L$ follow from its definition. Holomorphy and injectivity on $\D$ follow from them and from the injectivity of $\eta_L$, exactly as for $\xi$ in Step~2 of the proof of Proposition~\ref{prop:F}; in particular $\xi_L'\neq0$ on $\D$. Continuity on $\overline\D$ holds because $\eta_L$ is continuous there. Hence $F_L$ is continuous on $\overline\D$ and holomorphic on $\D$, $F_L(0)=E_0(0)=0$, $F_L'=E_0'(\xi_L)\,\xi_L'=\exp(\xi_L^n)\,\xi_L'\neq0$, and $F_L'(0)=\xi_L'(0)=\eta_L'(0)^{1/n}$, which is at most $(4x_+)^{1/n}$ by \eqref{hairs:eq-etaM}.
+
+For \eqref{hairs:eq-FPhi}, let first $t\in\overline\D$, $t\neq0$, with $|\arg t|<\pi/n$. Then $t^n$ lies off $[-1,0]$, so $\eta_L(t^n)$ lies off $[-L,0]$, because $\eta_L$ is injective on $\overline\D$ and maps $[-1,0]$ onto $[-L,0]$; and $|\eta_L(t^n)|\le L$. So $\eta_L(t^n)$ lies off $(-\infty,0]$, and the principal $n$-th root of $\eta_L(t^n)$ is continuous in this sector (and holomorphic in its interior). It equals $\xi_L(t)$: both are $n$-th roots of $\eta_L(t^n)$, both are continuous on the sector, and both are positive for $0<t\le1$. Hence $F_L(t)=E_0\bigl(\eta_L(t^n)^{1/n}\bigr)=\Phi_0(\eta_L(t^n))$ there. Further $\xi_L(\omega t)=\omega\,\xi_L(t)$ and $E_0(\omega\xi)=\omega E_0(\xi)$ for $\omega^n=1$, so $|F_L(\omega t)|=|F_L(t)|$, and every $t$ reduces to this sector, or to its boundary rays, where \eqref{hairs:eq-FPhi} holds by continuity, since $|\Phi_0|$ is continuous on $\C$.
+\end{proof}
+
+\subsection*{The boundary values of $|F_L|$}
+By \eqref{hairs:eq-FPhi}, for $t\in\T$ the number $|F_L(t)|$ is the value of $|\Phi_0|$ at the boundary point $\eta_L(t^n)$ of $Y_L$. We bound $|\Phi_0|$ from below on the exit curve and on the outer arc.
+
+\begin{lemma}\label{hairs:lem-exit}
+If $x_0\ge24$, then $|\Phi_0(y)|\ge R-3$ for every $y$ on the exit curve.
+\end{lemma}
+
+\begin{proof}
+By conjugation we may assume $\operatorname{Im}y\ge0$. Let $x:=\operatorname{Re}y$; then $x=x_0+\log(1+|y|)\ge x_0$, and $|y|\ge x\ge x_0$. Let $y_1:=1+i\operatorname{Im}y$. Integrating $\frac1n e^uu^{1/n-1}$ along the horizontal segment from $y_1$ to $y$, and integrating by parts as in the proof of Lemma~\ref{hairs:lem-Phi}(a),
+\[
+\Phi_0(y)=\Phi_0(y_1)+\frac1n\Bigl[e^u\,u^{1/n-1}\Bigr]_{y_1}^{y}+\frac1n\Bigl(1-\frac1n\Bigr)\int_{y_1}^{y}e^u\,u^{1/n-2}\,du .
+\]
+We bound the last integral. If $\operatorname{Im}y\ge|y|/2$, then $|u|\ge|y|/2$ on the segment, and the integral is at most $4|y|^{-2+1/n}e^x$. Otherwise $x\ge(\sqrt3/2)|y|$. We then split the segment at the point with real part $x/2$: on the right part $|u|\ge x/2\ge(\sqrt3/4)|y|$, so that $|u|^{1/n-2}\le(16/3)|y|^{1/n-2}$, and on the left part $|u|\ge1$; so the integral is at most $6|y|^{-2+1/n}e^x+e^{x/2}$.
+
+Let
+\[
+T_1:=\frac1n\,e^x\,|y|^{1/n-1}.
+\]
+On the exit curve $e^x=e^x_0(1+|y|)=2nR\,(1+|y|)$, so $T_1=2R\,(1+|y|)\,|y|^{1/n-1}\ge2R$. The bracket at the upper end has modulus $T_1$. The term at $y_1$ is at most $e/n$ in modulus, because $|y_1|\ge1$, and $|\Phi_0(y_1)|\le2$ by Lemma~\ref{hairs:lem-Phi}(b). The last term is at most $T_1\cdot6/|y|$ in the first case, and at most $T_1\cdot6/|y|+\frac1ne^{x/2}\le T_1\bigl(6/|y|+e^{-x/2}|y|\bigr)$ in the second. Hence
+\[
+|\Phi_0(y)|\ \ge\ T_1\Bigl(1-\frac6{|y|}-e^{-x/2}|y|\Bigr)-2-\frac en ,
+\]
+where the term $e^{-x/2}|y|$ occurs only in the second case. There $|y|\le2x/\sqrt3$ and $x\ge x_0\ge24$, so $e^{-x/2}|y|\le28\,e^{-12}$. Also $6/|y|\le6/24$. So the factor in parentheses is at least $\frac12$, and $|\Phi_0(y)|\ge R-2-e/8\ge R-3$.
+\end{proof}
+
+Since $x_0=\log(2nR)$, the condition $x_0\ge24$ holds for all large $n$ when $R$ is fixed.
+
+\begin{lemma}\label{hairs:lem-cross}
+Fix $n\ge8$ and $R>3$. There is a sequence of radii $L\to\infty$ along which
+\[
+|\Phi_0(y)|\ \ge\ |v_+|\bigl(1-o(1)\bigr)\qquad\text{for every $y$ on the outer arc of $Y_L$.}
+\]
+\end{lemma}
+
+\begin{proof}
+By conjugation it suffices to treat the part of the outer arc in the closed upper half-plane. On this part put $x:=\operatorname{Re}y$ and $\Phi_*:=\Phi_1/v_+$, so that $\Phi_0=v_+(1+\Phi_*)$ and $|\Phi_0|=|v_+|\,|1+\Phi_*|$. Where $\operatorname{Im}y\ge L/2$, Lemma~\ref{hairs:lem-Phi}(a) gives
+\[
+|\Phi_*|=\frac{e^x}{n\,|v_+|\,L^{1-1/n}}\Bigl(1+O\bigl(\tfrac1L\bigr)\Bigr),\qquad
+\arg \Phi_*=\operatorname{Im}y+\Bigl(\frac1n-1\Bigr)\arg y-\frac\pi n+O\bigl(\tfrac1L\bigr)\pmod{2\pi}.
+\]
+Where $\operatorname{Im}y<L/2$, we have $|x|>(\sqrt3/2)L$, and $x\le x_0+\log(1+L)<L/2$ for large $L$, so $x<-L/2$; there the horizontal half-line ending at $y$ has $|u|\ge L/2\ge1$, so $|\Phi_1(y)|\le e^x/n$ as in the proof of Lemma~\ref{hairs:lem-Phi}(b), and $|\Phi_*|\le e^x/(n\,|v_+|)<e^{-L/2}$. Put
+\[
+x_1:=\log\bigl(n\,|v_+|\bigr)+\Bigl(1-\frac1n\Bigr)\log L,\qquad y_*:=x_1+i\bigl(L^2-x_1^2\bigr)^{1/2}.
+\]
+Since $|y|=L$ on the outer arc, the formula above gives $|\Phi_*|=e^{x-x_1}\bigl(1+O(\frac1L)\bigr)$ where $\operatorname{Im}y\ge L/2$; in particular $|\Phi_*|=1+O(\frac1L)$ at $y_*$, which lies on the outer arc (see below). Hence $|\Phi_*|\le(1+o(1))/\log L$ where $x\le x_1-\log\log L$, and $|\Phi_*|\ge(1+o(1))\log L$ where $x\ge x_1+\log\log L$, up to the exit curve. At the far end, the corner, where $x=x_e:=x_0+\log(1+L)$, the formula gives $|\Phi_*|$ about $2R\,L^{1/n}/|v_+|$, and
+\[
+x_e-x_1=\log\frac{2R}{|v_+|}+\frac{\log L}{n}+o(1),
+\]
+which exceeds $\log\log L$ for large $L$ at fixed $n$. So the window $|x-x_1|\le\log\log L$ lies inside the outer arc.
+
+On the window $|x|\le|x_1|+\log\log L=O(\log L)$, so for large $L$, $|\operatorname{Im}y-\operatorname{Im}y_*|\le2(\log\log L)(|x_1|+\log\log L)/L$ and $|\arg y-\arg y_*|\le2(\log\log L)/L$; both are $o(1)$. Let
+\[
+\theta_*(L):=\operatorname{Im}y_*+\Bigl(\frac1n-1\Bigr)\arg y_*-\frac\pi n ,
+\]
+the main term of $\arg \Phi_*$ at $y_*$. By the formula for $\arg \Phi_*$, $\arg \Phi_*=\theta_*(L)+o(1)\pmod{2\pi}$ on the window. The function $\theta_*$ is continuous in $L$, and $\theta_*'(L)\to1$ as $L\to\infty$, since $x_1=O(\log L)$ and $\frac{d}{dL}\arg y_*=O(\log L/L^2)$. By the intermediate value theorem there is a sequence $L_m\to\infty$ with $\theta_*(L_m)=2\pi m$ for all large $m$. We take $L$ along this sequence. Then $\arg \Phi_*=o(1)\pmod{2\pi}$ on the window, so $\operatorname{Re}\Phi_*\ge0$ there, for large $L$. Therefore $|1+\Phi_*|\ge1-(1+o(1))/\log L$ on the whole part of the outer arc that we consider: to the left of the window because $|\Phi_*|\le(1+o(1))/\log L$ there; on the window because $\operatorname{Re}\Phi_*\ge0$; and to the right of it because $|\Phi_*|\ge(1+o(1))\log L\ge2$ there. Since $1/\log L=o(1)$, we get $|\Phi_0|\ge|v_+|(1-o(1))$ on the outer arc. The part below the real axis follows by conjugation.
+\end{proof}
+
+\begin{lemma}\label{hairs:lem-arcs}
+The set $I_L:=\eta_L^{-1}(\text{outer arc})$ is an arc of $\T$ about $-1$, symmetric under conjugation, and $I_L$ shrinks to the point $-1$ as $L\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Since $\eta_L$ is a homeomorphism of $\overline\D$ onto $\overline{Y_L}$ and the outer arc is an arc of $\partial Y_L$ containing $-L=\eta_L(-1)$, the set $I_L$ is an arc of $\T$ containing $-1$; it is symmetric because $\eta_L(\bar t)=\overline{\eta_L(t)}$.
+
+Let $\varpi_L$ be the harmonic measure of the outer arc in $Y_L$, that is, the bounded harmonic function on $Y_L$ such that $\varpi_L\circ\eta_L$ is the Poisson integral, on $\D$, of the indicator function of $I_L$. Since $\eta_L(0)=0$, we have $\varpi_L(0)=|I_L|/(2\pi)$, where $|I_L|$ is the length of $I_L$. Let $x_e:=x_0+\log(1+L)$, as in the proof of Lemma~\ref{hairs:lem-cross}, and let $L$ be so large that $x_e\le L/2$. Since $x_0+\log(1+|y|)<x_e$ for $|y|<L$, the domain $Y_L$ lies in the half-plane $\{\operatorname{Re}y<x_e\}$. Let $\mathcal N_L:=\{y:\operatorname{Re}y=x_e,\ |\operatorname{Im}y|\ge L/2\}$, let $\varpi_{\mathcal N}(y)$ be the harmonic measure at $y$ of $\mathcal N_L$ in this half-plane, and put
+\[
+\varpi_L^+(y):=2\,\varpi_{\mathcal N}(y)+\frac{2\,(x_e-\operatorname{Re}y)}{L}\qquad(\operatorname{Re}y<x_e).
+\]
+The function $\varpi_L^+$ is harmonic, and it is $\ge0$ on $\{\operatorname{Re}y\le x_e\}$, hence on the exit curve. It is $\ge1$ on the outer arc. Where $\operatorname{Re}y\le-L/2$, the second term is at least $1$. Elsewhere on the outer arc, $|\operatorname{Re}y|\le L/2$ (recall $\operatorname{Re}y\le x_e\le L/2$) and $|y|=L$, so $|\operatorname{Im}y|\ge(\sqrt3/2)L>L/2$. Then the foot $x_e+i\operatorname{Im}y$ of the perpendicular from $y$ to the line $\{\operatorname{Re}u=x_e\}$ lies in $\mathcal N_L$, and so does the half-line of that line that runs from the foot to infinity away from the real axis. This half-line is seen from $y$ at the angle $\pi/2$, so its harmonic measure at $y$ is $\frac12$, and the first term is at least $2\cdot\frac12=1$. The two end points $x_e\pm iL/2$ of $\mathcal N_L$ are not in $\overline{Y_L}$, since there $\operatorname{Re}y=x_e>x_0+\log(1+|y|)$; so $\varpi_L^+$ is continuous on $\overline{Y_L}$. Hence $\varpi_L^+\circ\eta_L$ is harmonic on $\D$ and continuous on $\overline\D$, so it is the Poisson integral of its boundary values. These are at least the indicator function of $I_L$, except at the two end points of $I_L$, so $\varpi_L\le\varpi_L^+$ on $Y_L$. The segment of the line $\{\operatorname{Re}u=x_e\}$ between the two end points is seen from $0$ at the angle $2\arctan(L/(2x_e))$, so $\varpi_{\mathcal N}(0)=1-\frac2\pi\arctan\frac L{2x_e}=\frac2\pi\arctan\frac{2x_e}L$. Hence
+\[
+\frac{|I_L|}{2\pi}=\varpi_L(0)\ \le\ \varpi_L^+(0)=\frac4\pi\arctan\frac{2x_e}L+\frac{2x_e}L\ \le\ \Bigl(\frac8\pi+2\Bigr)\frac{x_e}L\ \le\ \frac{5x_e}L ,
+\]
+which tends to $0$ as $L\to\infty$, since $x_e=x_0+\log(1+L)$. As $I_L$ is an arc about $-1$, it shrinks to the point $-1$.
+\end{proof}
+
+\begin{proposition}\label{hairs:prop-F}
+Let $n\ge8$ and $R>3$, and suppose that $x_0=\log(2nR)\ge24$. Let $L\to\infty$ along the sequence of Lemma~\ref{hairs:lem-cross}. Then $F_L$ is continuous on $\overline\D$ and holomorphic on $\D$, $F_L(0)=0$, $F_L'\neq0$ on $\D$, $0<F_L'(0)\le(4x_+)^{1/n}$, and for $t\in\T$
+\[
+|F_L(t)|\ge|v_+|\bigl(1-o(1)\bigr)\quad\text{if }t^n\in I_L,\qquad
+|F_L(t)|\ge R-3\quad\text{otherwise}.
+\]
+The set $\{t\in\T:t^n\in I_L\}$ consists of $n$ arcs, one about each point $b_j$, and it shrinks to $\{b_1,\dots,b_n\}$ as $L\to\infty$.
+\end{proposition}
+
+\begin{proof}
+The first assertions are Lemma~\ref{hairs:lem-FM}. Let $t\in\T$. By \eqref{hairs:eq-FPhi}, $|F_L(t)|=|\Phi_0(\eta_L(t^n))|$, and $\eta_L(t^n)$ lies on the outer arc if $t^n\in I_L$, and on the exit curve otherwise. Lemmas~\ref{hairs:lem-cross} and~\ref{hairs:lem-exit} give the two bounds. The set $\{t\in\T:t^n\in I_L\}$ is the preimage of the arc $I_L$ about $-1$ under $t\mapsto t^n$, so it consists of $n$ arcs about the $n$-th roots of $-1$, and it shrinks to them by Lemma~\ref{hairs:lem-arcs}.
+\end{proof}
+
+\subsection*{The Riemann map with hairs}
+Let $U$, $G$ and $d_U$ be as in the notation above. By Carath\'eodory's theorem \cite{Caratheodory}, $G$ extends to a homeomorphism of $\overline\D$ onto $\overline U$, so $G^{-1}$ is defined on $\partial U$. A \emph{crosscut} of $\D$ is an open Jordan arc in $\D$ whose two endpoints lie on $\T$.
+
+Let $d_+>d_U$. We construct, for each $n$, a domain $\hat U$, namely $U$ with $n$ thin hairs attached, whose conformal map $W$ satisfies $|W(b_j)|<d_+$ for all $j$ (Lemma~\ref{hairs:lem-T} below). We first make the choices that do not depend on $n$; they end with the choice of $z_{\max}$.
+
+\emph{The exterior domain.} Let $U^*:=(\C\cup\{\infty\})\setminus\overline U$, the exterior of $U$ on the sphere. Pick $z_1\in U^*$ with $|z_1|<d_+$; it exists, since there are points of $U^*$ near a point of $\partial U$ of modulus $d_U<d_+$. Next we take a ray $\Upsilon$ from a point $z_\infty\in\partial U$ to $\infty$, lying in $U^*$ apart from $z_\infty$, in a direction other than that of $z_1$, and such that $G^{-1}(z_\infty)$ is not a root of unity. Such a ray exists: for each direction, take the last point of $\overline U$ on the ray from $0$ in that direction; the part of that ray beyond this point lies in $U^*$. As $0\in U$, these last points are distinct for distinct directions, so there are uncountably many of them, and only countably many points of $\partial U$ are images under $G$ of roots of unity. Let $\Psi:\D\to U^*\setminus(\Upsilon\cup\{\infty\})$ be conformal with $\Psi(0)=z_1$. It extends continuously to $\overline\D$, with values in the sphere, and it is injective on an open arc $\mathcal J$ of $\T$, which it maps onto $\partial U\setminus\{z_\infty\}$. To see this, note that $U^*$ is a Jordan domain of the sphere, bounded by $\partial U$. Let $\Psi_0:\D\to U^*$ be conformal with $\Psi_0(0)=z_1$; by Carath\'eodory's theorem \cite{Caratheodory} it extends to a homeomorphism of $\overline\D$ onto $\overline{U^*}$. Then $\Psi_0^{-1}(\Upsilon\cup\{\infty\})$ is a Jordan arc from the point $\Psi_0^{-1}(z_\infty)$ of $\T$ to the interior point $\Psi_0^{-1}(\infty)$, and $\Psi=\Psi_0\circ\Psi_1$, where $\Psi_1:=\Psi_0^{-1}\circ\Psi$ maps $\D$ conformally onto the slit disc $\D\setminus\Psi_0^{-1}(\Upsilon\cup\{\infty\})$, with $\Psi_1(0)=0$. The boundary of the slit disc is locally connected, so $\Psi_1$ extends continuously to $\overline\D$, by the continuity theorem \cite[Chapter~2]{Pommerenke}. A point $\zeta_*$ of $\T$ other than $\Psi_0^{-1}(z_\infty)$ has exactly one preimage under $\Psi_1$. Indeed, suppose that $\Psi_1(\zeta_1)=\Psi_1(\zeta_2)=\zeta_*$ with $\zeta_1\neq\zeta_2$. Then the images under $\Psi_1$ of the radii to $\zeta_1$ and $\zeta_2$, together with $\zeta_*$, form a Jordan curve that lies in the slit disc apart from $\zeta_*$. The connected set $(\T\setminus\{\zeta_*\})\cup\Psi_0^{-1}(\Upsilon\cup\{\infty\})$ misses this curve, so one component of the complement of the curve lies in the slit disc. That component is the image of one of the two sectors between the radii, so $\Psi_1=\zeta_*$ on an arc of $\T$, which is impossible by the reflection principle. These preimages form an open arc $\mathcal J$ of $\T$ (the set of these preimages is open in $\T$, and $\Psi_1$ maps each of its components homeomorphically onto an open subarc of $\T\setminus\{\Psi_0^{-1}(z_\infty)\}$; these subarcs are disjoint and cover that arc, so there is only one component), and $\Psi_1$ maps the complementary closed arc onto the two sides of the slit. So $\Psi$ extends continuously to $\overline\D$, with values in the sphere, and it is injective on $\mathcal J$, which it maps onto $\Psi_0(\T\setminus\{\Psi_0^{-1}(z_\infty)\})=\partial U\setminus\{z_\infty\}$. Take $\varepsilon_1\in(0,1)$ with $\Psi(\varepsilon_1\overline\D)\subset\{|z|<d_+\}$, which is possible since $|\Psi(0)|<d_+$, and let $z_{\max}$ be the supremum of $|z|$ over $\overline U$ and over the set $\Psi\bigl(\{\zeta:\varepsilon_1\le|\zeta|\le1,\ \zeta/|\zeta|\in\overline{\mathcal J}\}\bigr)$. It is finite, since the closure of this set of $\zeta$ does not contain the point $\Psi^{-1}(\infty)$ of $\T$. The number $z_{\max}$ depends only on $U$ and $d_+$ (through the choices just made), and not on $n$.
+
+\emph{The domains with hairs.} Let $\vartheta=(\vartheta_1,\dots,\vartheta_n)$ be angles with $e^{i\vartheta_j}\in\mathcal J$, and let $\lambda>0$ be small. Put
+\[
+\Sigma_j:=\{\zeta:\ \varepsilon_1<|\zeta|<1,\ |\arg(\zeta e^{-i\vartheta_j})|<\lambda\},\qquad
+\mathcal J_j:=\{\zeta\in\T:\ |\arg(\zeta e^{-i\vartheta_j})|<\lambda\},
+\]
+and suppose that the sectors $\Sigma_j$ are disjoint and that $\overline{\mathcal J_j}\subset\mathcal J$. Let
+\[
+\hat U=\hat U(\vartheta,\lambda):=U\cup\bigcup_{j}\Psi(\Sigma_j)\cup\bigcup_j\Psi(\mathcal J_j).
+\]
+This is a Jordan domain: $U$ with $n$ hairs $\Psi(\Sigma_j)$ attached along the open \emph{mouths} $\mathcal O_j:=\Psi(\mathcal J_j)\subset\partial U$. Indeed, $\Psi$ is continuous and injective on $\D\cup\mathcal J$, so it is a homeomorphism of each compact set $\overline{\Sigma_j}\subset\D\cup\mathcal J$ onto its image. So the outer boundary of each hair, $\Psi(\partial\Sigma_j\setminus\mathcal J_j)$, is a Jordan arc. It joins the two end points of the mouth, lies in $U^*\setminus(\Upsilon\cup\{\infty\})$ apart from those two points, and misses the arcs of the other hairs. Replacing each mouth of the Jordan curve $\partial U$ by this arc gives a Jordan curve, and that curve is $\partial\hat U$. By the choice of $z_{\max}$, $U\subset\hat U\subset\{|z|\le z_{\max}\}$. The \emph{tip} $\hat z_j:=\Psi(\varepsilon_1e^{i\vartheta_j})$ lies on $\partial\hat U$, and $|\hat z_j|<d_+$. Let $W$ be the conformal map of $\D$ onto $\hat U$ with $W(0)=0$ and $W'(0)/G'(0)>0$, extended to $\overline\D$, and let $\tilde b_j=\tilde b_j(\vartheta,\lambda):=W^{-1}(\hat z_j)\in\T$. By the theorems of Rad\'o \cite{Rado} and Carath\'eodory \cite{Caratheodory}, $\tilde b_j$ depends continuously on $\vartheta$. Indeed, for the angle vectors near a given one there is one compact set of points $\zeta$, with $\varepsilon_1\le|\zeta|\le1$ and $\zeta/|\zeta|$ in a fixed compact subarc of $\mathcal J$, that contains the closures of all the sectors $\Sigma_j$ and of all the arcs $\mathcal J_j$. Outside its image under $\Psi$, every boundary curve $\partial\hat U(\vartheta,\lambda)$ is the same arc of $\partial U$. Inside, the curve is the image under $\Psi$ of a curve in this compact set, made of arcs of the circles $|\zeta|=1$ and $|\zeta|=\varepsilon_1$ and of the radial sides of the sectors, and this curve turns continuously with $\vartheta$ (the mouths move along $\partial U$ with it). Since $\Psi$ is uniformly continuous on the compact set, the boundary curves of $\hat U(\vartheta,\lambda)$ move uniformly with $\vartheta$; by Rad\'o's theorem the maps $W$ converge uniformly on the closed disc, and the tips $\hat z_j$ move continuously; as $W$ is injective on the closed disc, $\tilde b_j=W^{-1}(\hat z_j)$ moves continuously.
+
+\emph{The map $\tilde\phi$.} Let $\tilde\phi:=W^{-1}\circ G$. It is continuous and injective on $\overline\D$, and it maps $\D$ onto $\D$ minus the $n$ disjoint \emph{hulls} $\mathcal H_j:=W^{-1}\bigl(\Psi(\Sigma_j\cup\mathcal J_j)\bigr)$; each $\mathcal H_j$ is cut off from $\D$ by the crosscut $W^{-1}(\mathcal O_j)$, the image of a mouth, and $\tilde b_j$ lies on the arc of $\T$ that bounds $\mathcal H_j$. We have $\tilde\phi(0)=0$ and $\tilde\phi'(0)=G'(0)/W'(0)>0$. Schwarz's lemma, applied to $\tilde\phi$ (as $U\subset\hat U$) and to $W/z_{\max}$ (as $\hat U\subset\{|z|\le z_{\max}\}$), gives
+\begin{equation}\label{hairs:eq-phi0}
+\frac{|G'(0)|}{z_{\max}}\ \le\ \tilde\phi'(0)\ \le\ 1 .
+\end{equation}
+Let $\mathcal O'_j:=G^{-1}(\mathcal O_j)$, an open arc of $\T$, the \emph{mouth arc}; then $\tilde\phi(\mathcal O'_j)=W^{-1}(\mathcal O_j)$.
+
+\begin{lemma}\label{hairs:lem-id}
+Fix $n$ and a closed box of angle vectors $\vartheta$ such that the points $e^{i\vartheta_j}$ are distinct and lie in a fixed compact subset of the open arc $\mathcal J$. Then, as $\lambda\to0$, $\tilde\phi\to\mathrm{id}$ uniformly on $\overline\D$ and $\max_j\operatorname{diam}\mathcal H_j\to0$, uniformly over $\vartheta$ in the box.
+\end{lemma}
+
+\begin{proof}
+The map $\tilde\phi$ sends $\T\setminus\bigcup_j\overline{\mathcal O'_j}$ into $\T$. So, by the reflection principle, it extends to an injective meromorphic map on the sphere minus the closed mouth arcs, $(\C\cup\{\infty\})\setminus\bigcup_j\overline{\mathcal O'_j}$, by $\tilde\phi(t):=1/\overline{\tilde\phi(1/\bar t)}$ for $|t|>1$, with $\tilde\phi(\infty)=\infty$.
+
+Suppose that $\lambda_m\to0$ and that $\vartheta^{(m)}$ lies in the box. By the uniform continuity of $G^{-1}\circ\Psi$ on $\overline{\mathcal J}$, and after passing to a subsequence, the arcs $\mathcal O'_j$ shrink to points $t_j\in\T$. Pick $t_0\in\mathcal O'_1$. The value $\tilde\phi(t_0)$ is omitted by $\tilde\phi$ on this set: on $\overline\D\setminus\{t_0\}$ because $\tilde\phi$ is injective on $\overline\D$, and off $\overline\D$ because $|\tilde\phi|>1$ there while $|\tilde\phi(t_0)|\le1$. Moreover $\tilde\phi(t_0)$ is not in $\tilde\phi(\D)$, so Koebe's theorem and \eqref{hairs:eq-phi0} give $|G'(0)|/(4z_{\max})\le\tilde\phi'(0)/4\le|\tilde\phi(t_0)|\le1$. So on this set minus the points $0$ and $\infty$ the maps omit $0$, $\infty$ and a third value that stays away from both, and by Montel's theorem \cite{Montel}, applied to the maps divided by their third omitted value, which stays in a compact subset of $\C\setminus\{0\}$, the family is normal off the points $t_j$; it is normal near $0$ because $|\tilde\phi|<1$ on $\D$, and near $\infty$ by reflection. Let $\tilde\phi_\infty$ be a limit, locally uniform off the points $t_j$. By Hurwitz's theorem \cite{Hurwitz} it is injective, since $\tilde\phi'(0)\ge|G'(0)|/z_{\max}$ keeps it nonconstant. An injective meromorphic map has removable singularities at the isolated points $t_j$, so $\tilde\phi_\infty$ is a M\"obius transformation. It fixes $0$ and $\infty$, maps $\T$ into $\T$, and has positive derivative at $0$; so it is the identity. Hence $\tilde\phi\to\mathrm{id}$ locally uniformly off the points $t_j$.
+
+Near $t_j$, take a small circle about $t_j$, of radius $\varepsilon_2$, with $\mathcal O'_j$ inside it (for large $m$). The image under $\tilde\phi$ of the part of this circle in $\overline\D$ is a crosscut of $\D$ close to the part of the circle in $\D$. As $\tilde\phi$ is injective on $\overline\D$, both $\tilde\phi(\D\cap\{|t-t_j|<\varepsilon_2\})$ and $\mathcal H_j$ lie in the piece of $\D$ that this crosscut cuts off from $0$, and that piece lies in the disc of radius $2\varepsilon_2$ about $t_j$. So $|\tilde\phi-\mathrm{id}|$ is small on the part of $\overline\D$ inside the circle as well, and $\operatorname{diam}\mathcal H_j$ is small. Since every sequence $(\lambda_m,\vartheta^{(m)})$ with $\lambda_m\to0$ has such a subsequence, the convergence is uniform over the box.
+\end{proof}
+
+\begin{lemma}\label{hairs:lem-T}
+Let $d_+>d_U$. There is a number $z_{\max}=z_{\max}(U,d_+)$ with the following property. For each $n$ there is a Jordan domain $\hat U$ with $U\subset\hat U\subset\{|z|\le z_{\max}\}$ whose conformal map $W:\D\to\hat U$, normalized by $W(0)=0$ and $W'(0)/G'(0)>0$, satisfies $|W(b_j)|<d_+$ for $j=1,\dots,n$.
+\end{lemma}
+
+Here $W$ is extended to $\overline\D$ by Carath\'eodory's theorem.
+
+\begin{proof}[Proof of Lemma~\ref{hairs:lem-T}]
+Fix $n$. For $\vartheta$ in a box as in Lemma~\ref{hairs:lem-id}, the point $G^{-1}(\Psi(e^{i\vartheta_j}))$ lies on $\mathcal O'_j$; its image under $\tilde\phi$ lies in $\overline{\mathcal H_j}$, and so does $\tilde b_j$. By Lemma~\ref{hairs:lem-id},
+\[
+\tilde b_j(\vartheta,\lambda)\ \to\ G^{-1}\bigl(\Psi(e^{i\vartheta_j})\bigr)\qquad(\lambda\to0),\ \text{uniformly over the box.}
+\]
+Since $b_j$ is a root of unity, $G(b_j)\neq z_\infty$, so $G(b_j)\in\Psi(\mathcal J)$; let $\vartheta^0=(\vartheta^0_j)$ be angles with $\Psi(e^{i\vartheta^0_j})=G(b_j)$. The points $e^{i\vartheta^0_j}$ are distinct. Let $\hat \vartheta_\lambda(\vartheta)$ be the vector of angles, in the chart $\Psi$, of the points $G(\tilde b_j(\vartheta,\lambda))$, that is, $\Psi(e^{i\hat \vartheta_{\lambda,j}(\vartheta)})=G(\tilde b_j(\vartheta,\lambda))$. By the limit above, $\hat \vartheta_\lambda(\vartheta)$ is uniformly close to $\vartheta$ when $\lambda$ is small. Take a small closed box about $\vartheta^0$ of the kind in Lemma~\ref{hairs:lem-id}, with disjoint sectors. Then the map $\vartheta\mapsto\vartheta-\hat \vartheta_\lambda(\vartheta)+\vartheta^0$ is continuous and sends the box into itself, for $\lambda$ small. By Brouwer's fixed point theorem \cite{Brouwer} it has a fixed point $\vartheta$. There $\hat \vartheta_\lambda(\vartheta)=\vartheta^0$, so $G(\tilde b_j)=G(b_j)$ and $\tilde b_j=b_j$ for every $j$. Hence $W(b_j)=\hat z_j$ and $|W(b_j)|<d_+$.
+\end{proof}
+
+\subsection*{The inequality for Jordan domains, and Theorem~\ref{thm:main}}
+
+\begin{theorem}\label{hairs:thm}
+Let $U$ be a bounded Jordan domain with $0\in U$, let $G:\D\to U$ be conformal with $G(0)=0$, and let $d_U:=\dist(0,\partial U)$. Then
+\[
+K^*\ \ge\ \frac{|G'(0)|}{d_U}.
+\]
+\end{theorem}
+
+\begin{proof}
+The choices are made in the order $d_+$; $z_{\max}$; $R$; $n$; $\lambda$; $L$. Let $d_+>d_U$, let $z_{\max}=z_{\max}(U,d_+)$ be as in Lemma~\ref{hairs:lem-T}, and put
+\[
+R:=3+\frac{z_{\max}}{d_+}.
+\]
+Let $n\ge8$ be so large that $x_0=\log(2nR)\ge24$. Let $W$ be the map given by Lemma~\ref{hairs:lem-T} for this $n$ (with $\lambda$ chosen there); it is a homeomorphism of $\overline\D$ onto $\overline{\hat U}$. Since $W$ is continuous and $|W(b_j)|<d_+$, there is $\theta>0$ such that $|W(t)|<d_+$ for every $t\in\T$ within distance $\theta$ of one of the points $b_j$. By Proposition~\ref{hairs:prop-F}, for $L$ large along the sequence of Lemma~\ref{hairs:lem-cross}, every point of the set $\{t\in\T:t^n\in I_L\}$ lies within distance $\theta$ of one of the points $b_j$. Let $t\in\T$.
+\begin{itemize}
+\item If $t^n\in I_L$, then $t$ lies within distance $\theta$ of one of the points $b_j$, so $|W(t)|<d_+$, and $|F_L(t)|\ge|v_+|(1-o(1))$. So $|F_L(t)|/|W(t)|\ge|v_+|(1-o(1))/d_+$.
+\item Otherwise $|F_L(t)|\ge R-3=z_{\max}/d_+$ and $|W(t)|\le z_{\max}$, so $|F_L(t)|/|W(t)|\ge1/d_+\ge|v_+|(1-o(1))/d_+$, because $|v_+|\le1$.
+\end{itemize}
+The functions $F_L$ and $W$ satisfy the hypotheses of Lemma~\ref{hairs:lem-pair}, by Proposition~\ref{hairs:prop-F} and Lemma~\ref{hairs:lem-T}. So Lemma~\ref{hairs:lem-pair} applies with
+\[
+s=|v_+|\bigl(1-o(1)\bigr)\,\frac{|W'(0)|}{d_+\,F_L'(0)} .
+\]
+By \eqref{hairs:eq-phi0}, $|W'(0)|=|G'(0)|/\tilde\phi'(0)\ge|G'(0)|$ (Schwarz's lemma applied to $\tilde\phi$), and $F_L'(0)\le(4x_+)^{1/n}$ by Proposition~\ref{hairs:prop-F}. Hence
+\[
+K^*\ \ge\ \frac{|v_+|\,(1-o(1))}{(4x_+)^{1/n}}\cdot\frac{|G'(0)|}{d_+},
+\]
+and letting $L\to\infty$ along the sequence removes the factor $1-o(1)$. From $x_+=x_0+\log(1+x_+)$ we get $x_+\le2x_0$, since $\log(1+2x_0)\le x_0$ for $x_0\ge3$; so $(4x_+)^{1/n}\le(8\log(2nR))^{1/n}\to1$; also $|v_+|\to1$, by dominated convergence. So the factor in front of $|G'(0)|/d_+$ tends to $1$ as $n\to\infty$, and $K^*\ge|G'(0)|/d_+$. Finally let $d_+\to d_U$.
+\end{proof}
+
+\begin{proof}[Third proof of Theorem~\ref{thm:main}]
+For $0<\delta<1$ let $G(t):=k(\delta t)/\delta=t/(1+\delta t)^2$ and $U:=G(\D)$. Since $k$ is univalent on $\D$ and continuous on $\delta\overline\D$, $U$ is a bounded Jordan domain containing $0$; moreover $G'(0)=1$ and $d_U=\dist(0,\partial U)=(1+\delta)^{-2}$. Theorem~\ref{hairs:thm} gives $K^*\ge(1+\delta)^2$, and letting $\delta\to1$ gives $K^*\ge4$. Smale's theorem gives $K^*\le4$, so $K^*=4$, and the rest of Theorem~\ref{thm:main} follows as in Section~\ref{sec:proof}, since $K(d)$ does not decrease with $d$ (Appendix~\ref{app:monotone}).
+\end{proof}
+
+\section{A fourth proof: a surface with conformal radius near 1}\label{sec:surface}
+
+This section gives a fourth proof of Theorem~\ref{thm:main}. It does not use the map $W$, the function $F$ or Theorem~\ref{thm:general}; from the earlier sections it reuses Proposition~\ref{prop:bridge}, the construction of $\Psi$ in Section~\ref{sec:hairs}, Smale's bound $K^*\le4$, and the monotonicity of $K(d)$ (Appendix~\ref{app:monotone}).
+
+The idea is as follows. We build a simply connected surface $\mathcal S$ over the plane, with no branch point, on whose boundary the modulus of the projection is large except on $n$ short arcs, where it is about $1$. Its conformal radius at the base point is at most $1+o(1)$ as $n\to\infty$ (Lemma~\ref{x:sf-radius}). We map $\mathcal S$ onto a domain $\Omega$, a Jordan domain $U$ with thin channels attached, by composing two Riemann maps, so that the short arcs are sent down the channels to points almost as close to $0$ as $\partial U$ is (Lemmas~\ref{x:sf-channels} and~\ref{x:sf-position}). The resulting function $f$ on $\Omega$ then has $|f(z)/z|/|f'(0)|$ at least nearly $4$ on $\partial\Omega$ when $U=k(\delta\D)$ with $\delta$ close to $1$, and Proposition~\ref{prop:bridge} turns such an $f$ into polynomials.
+
+\medskip\noindent\emph{Notation in this section.} The letters $\Omega$, $z$, $f$, $\varepsilon$ (a small positive number), $k$ (the Koebe function) and $\delta$ keep their earlier meanings, and $t$ is a point of $\overline\D$. $U$ is a Jordan domain containing $0$ and $G\colon\D\to U$ is conformal with $G(0)=0$; we put $d_U:=\dist(0,\partial U)$. The number $R\ge2$ has the role it has in Section~\ref{sec:F}: away from a few small arcs, the modulus of the function we build is at least about $R$. The surface $\mathcal S$ lies over a plane; we write $\tilde p$ both for the coordinate of this plane and for the projection of $\mathcal S$ to it. The integer $n$ is the number of tracts of $\mathcal S$, and $\Delta_n:=2\pi/n$. The integer $n$ and the half-width $\lambda$ of the channels (Section~\ref{x:sf-sub-channels}) are chosen anew here. The map $\zeta\colon\mathcal S\to\D$ is a Riemann map, and $r_{\mathcal S}$, $r_\Omega$ are conformal radii. Harmonic measure is written $\varpi$, with the domain or surface as a subscript: $\varpi_U(z,\cdot)$ is the harmonic measure in $U$ at the point $z$. The letters $\zeta$, $\tau$, $u$, $x$, $y$ do not have their meanings of Section~\ref{sec:F}.
+
+\begin{theorem}\label{x:sf-thm}
+Let $U$ be a bounded analytic Jordan domain with $0\in U$, let $G\colon\D\to U$ be the conformal map with $G(0)=0$ and $G'(0)>0$, and put $d_U:=\dist(0,\partial U)$. Then for every $\varepsilon\in(0,\tfrac14)$ there are a Jordan domain $\Omega$ with $0\in\Omega$ and a function $f$, holomorphic and locally univalent on $\Omega$ and continuous on $\overline\Omega$, with $f(0)=0$ and $f'(0)=1$, such that
+\[
+\Bigl|\frac{f(z)}{z}\Bigr|\ \ge\ \frac{G'(0)}{d_U}\,\frac{1-\varepsilon}{(1+\varepsilon)^2}\qquad\text{for all }z\in\partial\Omega .
+\]
+\end{theorem}
+
+
+The following proposition is also the case of analytic $U$ in Theorem~\ref{hairs:thm}, and so follows from Theorem~\ref{thm:general}; here we derive it from Theorem~\ref{x:sf-thm}.
+
+\begin{proposition}\label{x:sf-cor}
+Let $U$ be as in Theorem~\ref{x:sf-thm}. Then $K^*\ge G'(0)/d_U$. In particular $K^*\ge(1+\delta)^2$ for every $\delta\in(0,1)$.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon\in(0,\tfrac14)$, and let $\Omega$ and $f$ be as in Theorem~\ref{x:sf-thm}. Let $Z\colon\D\to\Omega$ be the Riemann map with $Z(0)=0$. For $0<\rho<1$ the domain $Z(\rho\D)$ is an analytic Jordan domain containing $0$, the function $f$ is holomorphic and locally univalent near its closure, and $|f(Z(\rho t))/Z(\rho t)|$ tends to $|f(Z(t))/Z(t)|$ uniformly in $t\in\T$ as $\rho\to1$. Hence, for every number below $(G'(0)/d_U)(1-\varepsilon)/(1+\varepsilon)^2$, the function $|f(z)/z|$ exceeds it on $\partial Z(\rho\D)$ once $\rho$ is close to $1$, and Proposition~\ref{prop:bridge} shows that $K^*$ exceeds it too. So $K^*\ge(G'(0)/d_U)(1-\varepsilon)/(1+\varepsilon)^2$, and letting $\varepsilon\to0$ gives $K^*\ge G'(0)/d_U$.
+
+Now let $0<\delta<1$, let $k$ be the Koebe function, $U:=k(\delta\D)$ and $G(t):=k(\delta t)$. Then $U$ is a bounded analytic Jordan domain with $0\in U$, $G$ maps $\D$ conformally onto $U$ with $G(0)=0$ and $G'(0)=\delta$, and the point of $\partial U$ nearest $0$ is $k(\delta)$, so that $d_U=\delta/(1+\delta)^2$. Thus $G'(0)/d_U=(1+\delta)^2$.
+\end{proof}
+
+\begin{proof}[Fourth proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{x:sf-cor}, $K^*\ge(1+\delta)^2$ for every $\delta<1$, so $K^*\ge4$. Smale's theorem \cite{Smale1981} gives $K^*\le4$. Since $K(d)$ does not decrease with $d$ (Appendix~\ref{app:monotone}), $\lim_{d\to\infty}K(d)=\sup_{d\ge2}K(d)=K^*=4$.
+\end{proof}
+
+The rest of this section proves Theorem~\ref{x:sf-thm}. Throughout, $U$, $G$, $d_U$ and $\varepsilon$ are as in its statement.
+
+\subsection{The surface}\label{x:sf-sub-surface}
+
+In words, the surface $\mathcal S$ built below is the disc $\{|\tilde p|<1+R\}$ cut along $n$ radial slits $\mathcal L_j$, from the points $v_j$ outward. Along the two sides of each slit a logarithmic end over $v_j$ is glued in: sheets that wind around $v_j$ over the disc $|\tilde p-v_j|<R$, cut off at $|u|=H$. Near $v_j$, the base disc is one sheet of this end.
+
+Let $n$ be a large integer, put $\Delta_n:=2\pi/n$, and for $j$ modulo $n$ let
+\[
+\vartheta_j:=j\Delta_n+\vartheta_*,\qquad v_j:=e^{i\vartheta_j}.
+\]
+The real number $\vartheta_*$ is fixed in Section~\ref{x:sf-sub-position}. It only rotates the $\tilde p$-plane, $\tilde p\mapsto e^{i\vartheta_*}\tilde p$, so no modulus below depends on it. Let $R\ge2$, put $\Xi_n:=\log(4R/\Delta_n)$, and let $H$ be an odd multiple of $\pi$ with $H\ge2\Xi_n^2$.
+
+Let $\mathcal L_j:=[v_j,(1+R)v_j]$ be the radial segment from $v_j$ to $(1+R)v_j$ (the $j$-th slit), and
+\[
+\mathcal D:=\{|\tilde p|<1+R\}\setminus\bigcup_j\mathcal L_j ;
+\]
+this domain is simply connected. Let $\mathcal P:=\C\setminus\{u:\operatorname{Re}u\ge0,\ |\operatorname{Im}u|\le\pi\}$. The $j$-th \emph{tract} is a copy of
+\[
+\mathcal T_j:=\{u\in\mathcal P:\ \operatorname{Re}u<\Xi_n,\ |u|<H\},
+\]
+on which the projection is
+\[
+\tilde p=v_j+\tilde q,\qquad \tilde q:=\frac{\Delta_n}4\,e^{i(\vartheta_j+\pi)}\,e^{u}.
+\]
+Thus $\arg\tilde q=\vartheta_j$ (modulo $2\pi$) exactly where $\operatorname{Im}u$ is an odd multiple of $\pi$, in particular on the lines $\operatorname{Im}u=\pm\pi$.
+
+The tracts are glued to $\mathcal D$ by $\tilde p$, as follows (Figure~\ref{x:sf-fig-tract}). The strip $\{\operatorname{Re}u<0,\ |\operatorname{Im}u|<\pi\}$ is $\mathcal D\cap\{|\tilde q|<\Delta_n/4\}$, that is, the disc $|\tilde q|<\Delta_n/4$ off the slit: the map $\tilde p$ sends the strip bijectively onto this set, and we identify the two. The lines $\operatorname{Im}u=\pm\pi$, $\operatorname{Re}u<0$, are the two sides of the slit inside this disc. The window $\{\operatorname{Re}u=0,\ |\operatorname{Im}u|<\pi\}$ opens onto the rest of $\mathcal D$. The edges $\{\operatorname{Im}u=\pm\pi,\ 0<\operatorname{Re}u<\Xi_n\}$ of $\mathcal T_j$ are glued to the two sides of $\mathcal L_j$ where $|\tilde q|>\Delta_n/4$. The points $u=\pm i\pi$ lie over the point $(1+\Delta_n/4)v_j$ of $\mathcal L_j$, one on each side of the slit; we add them to $\mathcal S$ as interior points (near each, three quadrants of the $u$-chart lie in $\mathcal T_j$ and one in $\mathcal D$). Finally, we remove from $\mathcal D$ the caps beyond $|u|=H$ in the strip, that is, the points of $\mathcal D\cap\{|\tilde q|<\Delta_n/4\}$ whose coordinate $u$ satisfies $|u|\ge H$. The surface $\mathcal S$ is $\mathcal D$ together with all the tracts $\mathcal T_j$, glued in this way. Its \emph{base point} $o$ is the point of $\mathcal D$ over $\tilde p=0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+\begin{scope}[xshift=-8.0cm]
+\fill[black!22] (0,0) circle (1.0);
+\draw[densely dashed] (0,0) circle (1.0);
+\draw[line width=1.1pt] (0,0) -- (-2.5,0);
+\node[above] at (-1.9,0.02) {\small $\mathcal L_j$};
+\fill[white] (0,0) circle (0.13);
+\draw (0,0) circle (0.13);
+\node[above right, inner sep=1pt] at (0.08,0.08) {\small $v_j$};
+\node[above] at (0,1.0) {\footnotesize $|\tilde q|=\Delta_n/4$};
+\node at (0,-3.8) {\small near $v_j$ in $\mathcal D$};
+\end{scope}
+\begin{scope}
+\fill[black!7] (2.6,0.6) -- (2.6,2.191) arc (40.12:319.88:3.4) -- (2.6,-0.6) -- (0,-0.6) -- (0,0.6) -- cycle;
+\fill[black!22] (0,0.6) -- (-3.347,0.6) arc (169.84:190.16:3.4) -- (0,-0.6) -- cycle;
+\begin{scope}
+\clip (-4.1,0.6) -- (-3.347,0.6) arc (169.84:190.16:3.4) -- (-4.1,-0.6) -- cycle;
+\foreach \s in {-5.0,-4.8,...,-2.6} {\draw[black!60] (\s,-0.7) -- (\s+1.4,0.7);}
+\end{scope}
+\draw[black!60] (-4.1,0.6) -- (-3.347,0.6) (-4.1,-0.6) -- (-3.347,-0.6);
+\node[left] at (-4.1,0) {\footnotesize removed cap};
+\draw (-3.347,0.6) -- (0,0.6) (-3.347,-0.6) -- (0,-0.6);
+\draw[line width=0.8pt] (0,0.6) -- (2.6,0.6) (0,-0.6) -- (2.6,-0.6);
+\node[above] at (1.3,0.6) {\footnotesize upper edge};
+\node[below] at (1.3,-0.6) {\footnotesize lower edge};
+\draw[densely dashed, line width=0.8pt] (0,-0.6) -- (0,0.6);
+\node[right] at (0,0) {\footnotesize window};
+\draw[line width=1.4pt] (2.6,0.6) -- (2.6,2.191) arc (40.12:319.88:3.4) -- (2.6,-0.6);
+\node[right] at (2.6,1.4) {\footnotesize upper exit};
+\node[right] at (2.6,-1.4) {\footnotesize lower exit};
+\node[above left] at (130:3.4) {\small $\mathcal B_j$};
+\node[below right, inner sep=2pt] at (2.6,-2.191) {\footnotesize $\operatorname{Re}u=\Xi_n$};
+\fill (0,0.6) circle (1.6pt) node[above left, inner sep=1.5pt] {\footnotesize $i\pi$};
+\fill (0,-0.6) circle (1.6pt) node[below left, inner sep=1.5pt] {\footnotesize $-i\pi$};
+\node at (0,-3.8) {\small the $u$-chart of $\mathcal T_j$};
+\end{scope}
+\end{tikzpicture}
+\caption{The $j$-th tract, not to scale. Right: the $u$-chart. The tract $\mathcal T_j$ is shaded; the white rectangle $\{0\le\operatorname{Re}u<\Xi_n,\ |\operatorname{Im}u|\le\pi\}$ is not part of it. The dark strip $\{\operatorname{Re}u<0,\ |\operatorname{Im}u|<\pi\}$ is identified with the dark disc on the left, the disc $|\tilde q|<\Delta_n/4$ off the slit $\mathcal L_j$, drawn so that $\mathcal L_j$ points left, away from $o$. The window (dashed) opens onto the rest of $\mathcal D$, and the upper and lower edges are glued to the upper and lower sides of $\mathcal L_j$ outside the dashed circle. The thick lines, the two exits and the end $\mathcal B_j$, are part of $\partial\mathcal S$. The cap beyond $|u|=H$ in the strip (hatched; on the left, the small white set around $v_j$) is removed.}
+\label{x:sf-fig-tract}
+\end{figure}
+
+\begin{lemma}\label{x:sf-surface}
+\begin{enumerate}
+\item[(a)] $\mathcal S$ is simply connected, and $\tilde p\colon\mathcal S\to\C$ is locally univalent. The zeros of $\tilde p$ are $o$ and, on each tract, the points of $\mathcal T_j$ with $u\in\log(4/\Delta_n)+2\pi i(\mathbb Z\setminus\{0\})$.
+\item[(b)] The rotation $\tilde p\mapsto e^{i\Delta_n}\tilde p$ and, for each $j$, the reflection $\tilde p\mapsto v_j^2\,\overline{\tilde p}$ (on $\mathcal T_j$ it is $u\mapsto\bar u$) are symmetries of $\mathcal S$.
+\item[(c)] The boundary of $\mathcal S$ is one Jordan curve. Over each $j$ it consists, in cyclic order, of the \emph{upper exit} $\{\operatorname{Re}u=\Xi_n,\ \operatorname{Im}u>\pi,\ |u|<H\}$ of $\mathcal T_j$, the \emph{end} $\mathcal B_j:=\{|u|=H,\ \operatorname{Re}u<\Xi_n\}$ of $\mathcal T_j$, the \emph{lower exit} $\{\operatorname{Re}u=\Xi_n,\ \operatorname{Im}u<-\pi,\ |u|<H\}$, and the \emph{top} $\{|\tilde p|=1+R,\ \vartheta_j<\arg\tilde p<\vartheta_j+\Delta_n\}$. On the top $|\tilde p|=1+R$; on the exits $|\tilde p|\ge R-1$; and on $\mathcal B_j$
+\[
+|\tilde p|\ \ge\ 1-e^{-\sqrt H/2},
+\]
+provided $H$ is large enough (depending on $n$ and $R$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We add the tracts to the base one at a time, and we use this form of the Seifert--van Kampen theorem: \emph{if two simply connected open subsets of a surface have a nonempty connected intersection, then their union is simply connected.} Let $\mathcal D_0$ be $\mathcal D$ without the caps. It is a plane domain, and its complement in the Riemann sphere is connected, because each slit $\mathcal L_j$, together with the cap at its inner end, is a connected set that meets the circle $|\tilde p|=1+R$. So $\mathcal D_0$ is simply connected. Fix a small $\varsigma>0$, and let $\hat{\mathcal T}_j$ be the tract $\mathcal T_j$ together with its two glued edges, the two points $u=\pm i\pi$, and the two thin bands $\{0\le\operatorname{Re}u<\Xi_n,\ \pi-\varsigma<|\operatorname{Im}u|<\pi\}$ of $\mathcal D$ next to the two sides of $\mathcal L_j$ (the coordinate $u$ of the strip continues to them across the window). Then $\hat{\mathcal T}_j$ is an open subset of $\mathcal S$, and $u$ maps it conformally onto the plane domain $\{\operatorname{Re}u<\Xi_n,\ |u|<H\}\setminus\{\operatorname{Re}u\ge0,\ |\operatorname{Im}u|\le\pi-\varsigma\}$, which is simply connected. The set $\hat{\mathcal T}_j$ meets $\mathcal D_0$ in the strip $\{\operatorname{Re}u<0,\ |\operatorname{Im}u|<\pi,\ |u|<H\}$ together with the two bands; this set is connected. If $\varsigma$ is small enough, the sets $\hat{\mathcal T}_j$ are pairwise disjoint. So $\mathcal D_0\cup\hat{\mathcal T}_1$ is simply connected, then $\mathcal D_0\cup\hat{\mathcal T}_1\cup\hat{\mathcal T}_2$, and so on; the last of these sets is $\mathcal S$. On both sides of each gluing $\tilde p$ is one and the same analytic function, $v_j+\tilde q$; so $\tilde p$ is locally univalent on $\mathcal S$. The zeros are found by solving $\tilde q=-v_j$ on each tract.
+
+(b) This is immediate from the construction: the rotation maps $\mathcal T_k$ onto $\mathcal T_{k+1}$, and the reflection maps $v_k$ to $v_{2j-k}$ and $\mathcal T_k$ onto $\mathcal T_{2j-k}$.
+
+(c) By construction the boundary consists of the pieces listed, and they form one Jordan curve. Indeed, the top over $(\vartheta_{j-1},\vartheta_j)$ ends at $(1+R)v_j$, on the side of $\mathcal L_j$ that is glued to the upper edge of $\mathcal T_j$; there it meets the upper exit, at $u=\Xi_n+i\pi$. The upper exit runs to $|u|=H$, the end $\mathcal B_j$ runs round to the lower exit, and the lower exit returns to $u=\Xi_n-i\pi$, at $(1+R)v_j$ on the other side of $\mathcal L_j$, where the top over $(\vartheta_j,\vartheta_{j+1})$ begins. These arcs meet only at their ends. The top and the exit meet tangentially on the ray over $v_j$, because the circles $|\tilde q|=R$ and $|\tilde p|=1+R$ are tangent there; the exit and the end meet at a corner. There are no other boundary pieces. On the top $|\tilde p|=1+R$ by definition. On the exits $|\tilde q|=(\Delta_n/4)e^{\Xi_n}=R$, so $|\tilde p|\ge R-1$.
+
+It remains to bound $|\tilde p|$ on $\mathcal B_j$; let $H\to\infty$ below. If $\operatorname{Re}u\le\log(4/\Delta_n)-\sqrt H/2$, then $|\tilde q|\le e^{-\sqrt H/2}$, so $|\tilde p|\ge1-e^{-\sqrt H/2}$. Otherwise $\operatorname{Re}u$ lies in $(\log(4/\Delta_n)-\sqrt H/2,\ \Xi_n]$, so that $|\operatorname{Re}u|\le\sqrt H/2+\Xi_n$, and $\operatorname{Im}u=\pm(H-s)$ with
+\[
+0\ \le\ s\ \le\ \frac{(\operatorname{Re}u)^2}{H}\ \le\ \frac{(\sqrt H/2+\Xi_n)^2}{H}.
+\]
+For $H$ large this is less than $\tfrac12$, uniformly (it tends to $\tfrac14$). Since $H$ is an odd multiple of $\pi$, we have $\tilde q=|\tilde q|\,v_j\,e^{\mp is}$. So $|\tilde p|=\bigl|1+|\tilde q|e^{\mp is}\bigr|\ge1$, because $\cos s>0$.
+\end{proof}
+
+Let $\zeta\colon\mathcal S\to\D$ be the Riemann map with $\zeta(o)=0$, normalized so that near $o$
+\[
+\tilde p=r_{\mathcal S}\,\zeta+O(\zeta^2),\qquad r_{\mathcal S}>0 .
+\]
+The number $r_{\mathcal S}$ is the conformal radius of $\mathcal S$ at $o$.
+
+\begin{lemma}\label{x:sf-ends}
+\begin{enumerate}
+\item[(a)] For every $j$ and every $H$, $\zeta(\mathcal B_j)$ is an arc of $\T$ whose centre is exactly $e^{i\vartheta_j}$ (here $\zeta$ is extended to the boundary, as in Section~\ref{x:sf-sub-proof}).
+\item[(b)] Fix $R$, and fix $n$ so large that $\Xi_n\ge12$. Then $\varpi_{\mathcal S}(o,\mathcal B_j)\to0$ as $H\to\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Both symmetries of Lemma~\ref{x:sf-surface}(b) pass to $\zeta$. The fixed line of the reflection $\tilde p\mapsto v_j^2\,\overline{\tilde p}$ is the radius of $\mathcal D$ from $0$ towards $v_j$, followed by the segment $\{\operatorname{Im}u=0,\ -H<\operatorname{Re}u<0\}$ in $\mathcal T_j$. Since $r_{\mathcal S}>0$, $\zeta$ maps this line onto the radius of $\D$ through $e^{i\vartheta_j}$, and the line ends at the midpoint $u=-H$ of $\mathcal B_j$. So $\zeta(\mathcal B_j)$ is an arc of $\T$ centred exactly at $e^{i\vartheta_j}$, for every $H$.
+
+(b) Put $H':=2\Xi_n$. As $\Xi_n\ge12$, the window and the edges of $\mathcal T_j$ lie in $\{|u|\le(\Xi_n^2+\pi^2)^{1/2}\}$, and $(\Xi_n^2+\pi^2)^{1/2}<H'$. So, for $H'\le r<H$, the arc
+\[
+\mathcal X_r:=\{|u|=r,\ \operatorname{Re}u<\Xi_n\}
+\]
+lies in $\mathcal T_j$ and separates $o$ from $\mathcal B_j$. The part of $\mathcal S$ beyond $\mathcal X_{H'}$ is
+\[
+\mathcal T_j^+:=\{H'<|u|<H,\ \operatorname{Re}u<\Xi_n\},
+\]
+and it meets the rest of $\mathcal S$ only along $\mathcal X_{H'}$. On $|u|=r\ge2\Xi_n$, the condition $\operatorname{Re}u<\Xi_n$ means that $\arg u\in\bigl(\arccos(\Xi_n/r),\,2\pi-\arccos(\Xi_n/r)\bigr)$, and this interval lies in $(\pi/3,5\pi/3)$. So, in the coordinates $(\log|u|,\arg u)$, the set $\mathcal T_j^+$ lies in a strip of width $4\pi/3$, from $\log H'$ to $\log H$, with $\mathcal B_j$ at the far end; the rest of its boundary lies on the two exits, where the harmonic measure of $\mathcal B_j$ is $0$.
+
+Let $\mathcal X^+:=\mathcal X_{e^{4\pi/3}H'}$ be the arc at distance $4\pi/3$ in $\log|u|$ beyond $\mathcal X_{H'}$ (as $H\to\infty$, we may take $H>e^{4\pi/3}H'$), and put
+\[
+m^+:=\sup_{\mathcal X^+}\varpi_{\mathcal S}(\cdot,\mathcal B_j).
+\]
+The function $\varpi_{\mathcal S}(\cdot,\mathcal B_j)$ is harmonic on the part of $\mathcal S$ inside $\mathcal X^+$, the component of $\mathcal S\setminus\mathcal X^+$ that contains $o$. It vanishes on the boundary of $\mathcal S$ there ($\mathcal B_j$ lies beyond $\mathcal X^+$), and it is at most $m^+$ on $\mathcal X^+$. So, by the maximum principle, $\varpi_{\mathcal S}(\cdot,\mathcal B_j)\le m^+$ on $\mathcal X_{H'}$ and at $o$. On $\mathcal T_j^+$ the maximum principle gives, on $\mathcal X^+$,
+\[
+\varpi_{\mathcal S}(\cdot,\mathcal B_j)\ \le\ \varpi_{\mathcal T_j^+}(\cdot,\mathcal B_j)+m^+\,\varpi_{\mathcal T_j^+}(\cdot,\mathcal X_{H'}).
+\]
+In the half-strip $\{\hat x+i\hat y:\ \hat x<\hat L,\ 0<\hat y<\hat w\}$, the harmonic measure of the end $\{\hat x=\hat L\}$ at the point $\hat x+i\hat y$ is
+\[
+\frac2\pi\arctan\frac{\sin(\pi\hat y/\hat w)}{\sinh\bigl(\pi(\hat L-\hat x)/\hat w\bigr)}\ \le\ \frac4\pi\,e^{-\pi(\hat L-\hat x)/\hat w}
+\]
+(since $\sin\le1$ and $\arctan(1/\sinh\hat v)=2\arctan(e^{-\hat v})\le2e^{-\hat v}$, the left side is at most $\frac4\pi e^{-\hat v}$, with $\hat v:=\pi(\hat L-\hat x)/\hat w$, for every $\hat L-\hat x>0$). By domain monotonicity, with $\hat w=4\pi/3$ and so $\pi/\hat w=3/4$, this gives on $\mathcal X^+$
+\[
+\varpi_{\mathcal T_j^+}(\cdot,\mathcal B_j)\ \le\ \frac4\pi\,e^{\pi}\Bigl(\frac{H'}{H}\Bigr)^{3/4},\qquad \varpi_{\mathcal T_j^+}(\cdot,\mathcal X_{H'})\ \le\ \frac4\pi\,e^{-\pi}\ \le\ 0.0552 .
+\]
+So $m^+\le\frac4\pi e^{\pi}(H'/H)^{3/4}+0.0552\,m^+$, and
+\[
+\varpi_{\mathcal S}(o,\mathcal B_j)\ \le\ 32\Bigl(\frac{2\Xi_n}{H}\Bigr)^{3/4},
+\]
+which tends to $0$ as $H\to\infty$.
+\end{proof}
+
+\subsection{A formula for $|f(z)/z|$}\label{x:sf-sub-formula}
+
+Let $\Omega$ be a Jordan domain with $0\in\Omega$, and let $Z\colon\D\to\Omega$ be the Riemann map with $Z(0)=0$ and $Z'(0)=:r_\Omega>0$. Then $Z\circ\zeta\colon\mathcal S\to\Omega$ is conformal, and
+\[
+f_{\mathcal S}:=\tilde p\circ(Z\circ\zeta)^{-1}
+\]
+is holomorphic and locally univalent on $\Omega$, with $f_{\mathcal S}(0)=0$ and $f_{\mathcal S}'(0)=r_{\mathcal S}/r_\Omega$, since $\tilde p=r_{\mathcal S}\zeta+O(\zeta^2)$ and $Z\circ\zeta=r_\Omega\zeta+O(\zeta^2)$ near $o$. So on $\partial\Omega$, at the point $z=Z(t)$ with $t\in\T$,
+\begin{equation}\label{x:sf-eq-formula}
+\frac{|f_{\mathcal S}(z)/z|}{|f_{\mathcal S}'(0)|}\ =\ \frac{r_\Omega}{r_{\mathcal S}}\cdot\frac{|\tilde p(\zeta^{-1}(t))|}{|Z(t)|},
+\end{equation}
+where the right side is taken in the sense of boundary values (they exist; see Section~\ref{x:sf-sub-proof}).
+
+\subsection{The conformal radius of the surface}\label{x:sf-sub-radius}
+
+\begin{lemma}\label{x:sf-radius}
+Fix $R$. Then $\limsup r_{\mathcal S}\le1$ as $n\to\infty$, uniformly in $H$: for every $\varepsilon>0$ there is $n_0$ such that $r_{\mathcal S}\le1+\varepsilon$ for all $n\ge n_0$ and all $H$.
+\end{lemma}
+
+\begin{proof}
+The argument is that of the kernel theorem \cite{Caratheodory1912}; for surfaces over a bounded region see \cite{Volkovyskii1948}. Suppose that the claim fails. Then there are $\varepsilon>0$ and surfaces $\mathcal S_\ell$, with parameters $(n_\ell,H_\ell)$ and $n_\ell\to\infty$, such that $r_{\mathcal S_\ell}>1+\varepsilon$ for every $\ell$. All the $\mathcal S_\ell$ lie over $\{|\tilde p|<1+R\}$, so the functions $f_\ell:=\tilde p\circ\zeta_\ell^{-1}$, where $\zeta_\ell$ is the Riemann map of $\mathcal S_\ell$, form a normal family on $\D$, and $r_{\mathcal S_\ell}=f_\ell'(0)$. Every subsequence has a further subsequence along which $f_\ell$ converges locally uniformly, so we may assume that $f_\ell$ converges to a limit $f_\infty$; then $f_\infty(0)=0$ and $f_\infty'(0)\ge1+\varepsilon$. So $f_\infty$ is not constant, and $f_\infty'\ne0$, by Hurwitz's theorem \cite{Hurwitz}. If $|f_\infty|\le1$ on $\D$, Schwarz's lemma gives $f_\infty'(0)\le1$, a contradiction. If not, follow a segment from $0$ to a point of $\D$ where $|f_\infty|>1$, and let $t'$ be its first point with $|f_\infty(t')|=1$. For $\ell$ large, $f_\ell$ is univalent near $t'$, with an image that contains a fixed disc about $f_\infty(t')$. For $t''$ on the segment just before $t'$, $f_\ell$ maps the segment up to $t''$ into $\{|\tilde p|<1\}$, and $f_\ell(t'')$ lies in that disc, which contains some $v_j$ once $\Delta_{n_\ell}=2\pi/n_\ell$ is small. The chord from $f_\ell(t'')$ to $v_j$ lies in $\{|\tilde p|<1\}$ up to its end, and its lift in the univalent piece ends at an interior point of $\mathcal S_\ell$. A path over $\D$ that starts in the base disc cannot leave it: the window lies in the base disc, and the tracts are glued to it along the slits, where $|\tilde p|=1+|\tilde q|>1$. So the component of $\tilde p^{-1}(\D)$ that contains $o$ is the plain disc minus the caps. The caps contain the points of the base disc with $0<|\tilde q|\le(\Delta_{n_\ell}/4)e^{-H_\ell}$, a punctured neighbourhood of $v_j$ in $\D$. The path made of $\zeta_\ell^{-1}([0,t''])$ and the lift of the chord starts at $o$ and lies over $\{|\tilde p|<1\}$ until its end. So it lies in this component, where $\tilde p$ is injective, and the lift is the chord itself, in the base disc. Hence the chord meets a removed cap before it reaches $v_j$, and it cannot end at an interior point of $\mathcal S_\ell$. This is a contradiction. (The value $\tilde p=v_j$ is attained on $\mathcal S_\ell$, but only on the sheets of other tracts; the lift of the chord starts on the base disc and must stay there.)
+\end{proof}
+
+
+\subsection{The domain with channels}\label{x:sf-sub-channels}
+
+Fix $\tau_\infty\in\mathbb R$ and put $z_\infty:=G(e^{i\tau_\infty})$. Let $U^*:=(\C\cup\{\infty\})\setminus\overline U$; it is simply connected and contains $\infty$. Let $\Upsilon$ be an analytic arc in $U^*$ from $z_\infty$ to $\infty$, and let $z_1\in U^*\setminus\Upsilon$ with $|z_1|<d_U(1+\varepsilon/2)$. Let $\Psi\colon\D\to U^*\setminus\Upsilon$ be conformal with $\Psi(0)=z_1$; it is continuous on $\overline\D$, with values in the sphere. Choose $\varepsilon_1\in(0,1)$ so small that $\Psi(\{|t|\le \varepsilon_1\})\subset\{|z|<d_U(1+\varepsilon)\}$. Let $\mathcal J\subset\T$ be the arc that $\Psi$ maps onto $\partial U\setminus\{z_\infty\}$ (this is shown as in the construction of $\Psi$ in Section~\ref{sec:hairs}; there the arc is a ray, here the analytic arc $\Upsilon$). The radial segments from the points of $\overline{\mathcal J}$ to the circle $|t|=\varepsilon_1$ stay at positive distance from the point of $\T$ that $\Psi$ sends to $\infty$. So the supremum $z_{\max}$ of $|z|$ over their images under $\Psi$ and over $U$ is finite, and it depends only on $U$, $\varepsilon$, $\Upsilon$, $z_1$ and $\varepsilon_1$. It does not depend on $n$.
+
+Let $\hat\tau_1,\dots,\hat\tau_n$ be angles with $e^{i\hat\tau_j}\in\mathcal J$, and let $\lambda>0$ be small. Define the \emph{channel}, the \emph{mouth} and the \emph{end}
+\[
+\mathcal C_j:=\Psi\bigl(\{t:\ \varepsilon_1<|t|<1,\ |\arg t-\hat\tau_j|<\lambda\}\bigr),\qquad
+\mathcal O_j:=\Psi\bigl(\{t\in\T:\ |\arg t-\hat\tau_j|<\lambda\}\bigr),
+\]
+\[
+\mathcal E_j:=\Psi\bigl(\{t:\ |t|=\varepsilon_1,\ |\arg t-\hat\tau_j|\le \lambda\}\bigr),
+\]
+with arguments taken modulo $2\pi$, and put
+\[
+\Omega:=U\cup\bigcup_j\bigl(\mathcal O_j\cup\mathcal C_j\bigr).
+\]
+Here $\lambda$ is so small that the closed sectors are disjoint and their arcs on $\T$ lie in $\mathcal J$.
+
+\begin{lemma}\label{x:sf-channels}
+$\Omega$ is a bounded Jordan domain with $U\subset\Omega$; $|z|\le z_{\max}$ on $\Omega$; $|z|<d_U(1+\varepsilon)$ on each end $\mathcal E_j$; and the Riemann map $Z\colon\D\to\Omega$ with $Z(0)=0$ and $Z'(0)>0$ satisfies $r_\Omega:=Z'(0)\ge G'(0)$.
+\end{lemma}
+
+\begin{proof}
+$\Omega$ is $U$ with the disjoint channels attached along the mouths, so it is a bounded Jordan domain containing $U$. The bound $|z|\le z_{\max}$ holds by the definition of $z_{\max}$, and the bound on $\mathcal E_j$ by the choice of $\varepsilon_1$. Since $U\subset\Omega$, Schwarz's lemma gives $r_\Omega\ge G'(0)$.
+\end{proof}
+
+\subsection{Placing the channels}\label{x:sf-sub-position}
+
+We now choose $\vartheta_*:=\tau_\infty-\Delta_n/2$ in Section~\ref{x:sf-sub-surface}, so that $\tau_\infty=\vartheta_0+\Delta_n/2$. Since $\tau_\infty$ and $G$ are fixed before $n$, we rotate the surface, not $U$. For $\tau=(\tau_1,\dots,\tau_n)$ in the cube
+\begin{equation}\label{x:sf-cube}
+\prod_{j=1}^{n}\,[\vartheta_j-\Delta_n/4,\ \vartheta_j+\Delta_n/4],
+\end{equation}
+let $\hat\tau_j$ be the argument of $\Psi^{-1}(G(e^{i\tau_j}))\in\mathcal J$; let $\Omega(\tau)$ be the domain of Section~\ref{x:sf-sub-channels} built on these angles, with ends $\mathcal E_j(\tau)$; let $Z_\tau$ be its Riemann map with $Z_\tau(0)=0$ and $Z_\tau'(0)>0$; and let $\hat\vartheta_j(\tau)$ be the centre of the arc $Z_\tau^{-1}(\mathcal E_j(\tau))$ of $\T$. All the intervals $[\vartheta_j-\Delta_n/4,\vartheta_j+\Delta_n/4]$ stay at distance at least $\Delta_n/4$ from $\tau_\infty$. We want $\tau$ with $\hat\vartheta_j(\tau)=\vartheta_j$ for all $j$.
+
+\begin{lemma}\label{x:sf-position}
+If $\lambda>0$ is small enough, depending on $U$, $\Upsilon$, $z_1$, $\varepsilon_1$ and $n$, then there is $\tau$ in the cube~\eqref{x:sf-cube} with $\hat\vartheta_j(\tau)=\vartheta_j$ for every $j$.
+\end{lemma}
+
+\begin{proof}
+\emph{The displacement.} Fix $\tau$ in the cube and write $Z=Z_\tau$. The map $\hat Z:=Z^{-1}\circ G\colon\overline\D\to\overline\D$ is continuous and injective, with $\hat Z(0)=0$ and $\hat Z'(0)>0$. Let $\mathcal O'_j:=G^{-1}(\mathcal O_j)\subset\T$ be the \emph{mouth arcs}, $\mathcal O:=\bigcup_j\mathcal O_j$, and
+\[
+m_{\mathcal O}:=\sum_j\varpi_U(0,\mathcal O_j)=\varpi_U(0,\mathcal O),
+\]
+the total normalized length of the mouth arcs. As $\partial U$ is analytic and the cube stays away from $\tau_\infty$, the map $\Psi^{-1}\circ G$ is an analytic diffeomorphism on the union of the arcs of $\T$ over the intervals $[\vartheta_j-\Delta_n/4,\vartheta_j+\Delta_n/4]$. So each mouth arc has length at most a constant times $\lambda$, with a constant that depends only on $U$, $\Upsilon$, $z_1$ and $n$; hence $m_{\mathcal O}\to0$ as $\lambda\to0$, uniformly on the cube. Take $\lambda$ so small that $m_{\mathcal O}\le\tfrac12$.
+
+(a) The function $\log(\hat Z(t)/t)=:x(t)+iy(t)$ is holomorphic in $\D$ and continuous on $\overline\D$, with $y(0)=0$ and $x(0)=\log\hat Z'(0)=:-x_*$, $x_*\ge0$. Here $y(t)=\arg\hat Z(t)-\arg t$.
+
+(b) On $\T$, $x=\log|\hat Z|$ vanishes off the mouth arcs. On the mouth arcs, $-\log4-x_*\le x<0$, by Koebe's growth bound $|\hat Z(t)|\ge\hat Z'(0)|t|/(1+|t|)^2$.
+
+(c) The mean of $x$ over $\T$ is $-x_*$, so $x_*\le m_{\mathcal O}(\log4+x_*)$. Hence $x_*\le2\,m_{\mathcal O}\log4$.
+
+(d) By Parseval's identity, since $y(0)=0$, and with norms taken over the normalized measure on $\T$,
+\[
+\|y\|_2\ \le\ \|x\|_2\ \le\ \sqrt{m_{\mathcal O}}\,(\log4+x_*)\ \le\ 2.8\,\sqrt{m_{\mathcal O}} .
+\]
+
+(e) Let $t_1,t_2\in\T$ lie off the open mouth arcs, let $I$ be the positive arc of $\T$ from $t_1$ to $t_2$, and $I'$ the positive arc from $\hat Z(t_1)$ to $\hat Z(t_2)$. Then
+\[
+y(t_2)-y(t_1)=\operatorname{length}(I')-\operatorname{length}(I).
+\]
+Indeed, $\arg\hat Z$ changes along $I$ by exactly $\operatorname{length}(I')$: each crosscut $\hat Z(\mathcal O'_j)$, together with the arc $Z^{-1}(\partial\mathcal C_j\setminus\mathcal O_j)$ of $\T$ between its ends, bounds a region that does not contain $0$, so the two are homotopic in $\overline\D\setminus\{0\}$. Further,
+\[
+\frac{\operatorname{length}(I')-\operatorname{length}(I)}{2\pi}=\text{(excess)}+\varpi_\Omega(0,\text{channels in }I)-\varpi_U(0,\text{mouths in }I),
+\]
+where $\varpi_\Omega(0,\text{channels in }I)$ is the harmonic measure in $\Omega$, at $0$, of the sets $\partial\mathcal C_j\setminus\mathcal O_j$ with $\mathcal O'_j\subset I$, the term $\varpi_U(0,\text{mouths in }I)$ is the harmonic measure in $U$ of the corresponding mouths, and the excess is
+\[
+\varpi_\Omega\bigl(0,G(I)\setminus\mathcal O\bigr)-\varpi_U\bigl(0,G(I)\setminus\mathcal O\bigr)\ \ge\ 0,
+\]
+which is nonnegative by Carleman's principle \cite{Carleman}, since $U\subset\Omega$ and $G(I)\setminus\mathcal O\subset\partial U\cap\partial\Omega$. Over the whole circle, the total excess plus $\varpi_\Omega(0,\text{all channels})$ equals $m_{\mathcal O}$. So the difference above lies in $[-m_{\mathcal O},m_{\mathcal O}]$, and off the mouth arcs $y$ oscillates by at most $2\pi m_{\mathcal O}$.
+
+(f) The part of $\T$ off the mouth arcs has normalized measure at least $1-m_{\mathcal O}\ge\tfrac12$. Take $t_*$ in it with $|y(t_*)|$ least. By (d), $|y(t_*)|^2(1-m_{\mathcal O})\le\|y\|_2^2$, so $|y(t_*)|\le4\sqrt{m_{\mathcal O}}$. With (e), off the mouth arcs
+\[
+|y|\ \le\ 2\pi m_{\mathcal O}+4\sqrt{m_{\mathcal O}} .
+\]
+
+(g) The centre $\hat\vartheta_j(\tau)$ lies in the arc between the images under $\hat Z$ of the two ends of the mouth arc $\mathcal O'_j$, an arc of length $2\pi\varpi_\Omega(0,\partial\mathcal C_j\setminus\mathcal O_j)\le2\pi m_{\mathcal O}$; and $\tau_j$ lies in the mouth arc $\mathcal O'_j$, of length at most $2\pi m_{\mathcal O}$. So, if $t_1$ is an end of the mouth arc $\mathcal O'_j$, then
+\[
+|\hat\vartheta_j(\tau)-\tau_j|\ \le\ |y(t_1)|+4\pi m_{\mathcal O}\ \le\ 6\pi m_{\mathcal O}+4\sqrt{m_{\mathcal O}} .
+\]
+Take $\lambda$ so small that this is at most $\Delta_n/8$, on the whole cube.
+
+\emph{Continuity.} The argument is that of Section~\ref{sec:hairs}: the boundary curves $\partial\Omega(\tau)$ move uniformly with $\tau$, and Rad\'o's theorem applies. Here we write out the uniform motion, by a flow, because the centres $\hat\vartheta_j(\tau)$ are defined through the ends $\mathcal E_j(\tau)$. Fix $\tau^0$ in the cube. For $\tau$ near $\tau^0$ take, in the disc of $\Psi$, the angular vector field
+\[
+\sum_j\bigl(\hat\tau_j(\tau)-\hat\tau_j(\tau^0)\bigr)\,\chi_j\,\frac{\partial}{\partial\arg t},
+\]
+where each $\chi_j$ is smooth and equal to $1$ on a neighbourhood of the closed sector $j$; the $\chi_j$ have disjoint supports, which lie over a compact part of $\mathcal J$, and they taper to zero between the sectors and away from $\{\varepsilon_1\le|t|\le1\}$. The field is tangent to the circles $|t|=1$ and $|t|=\varepsilon_1$. Carry it to the $z$-plane by $\Psi$, and across $\partial U$; this is possible because $\Psi$ is analytic across $\mathcal J$, as $\partial U$ is analytic. Its time-one flow $\mathcal F_\tau$ is a homeomorphism of the plane, equal to the identity on a fixed neighbourhood of $0$, and preserving $U$; moreover $\mathcal F_\tau(\Omega(\tau^0))=\Omega(\tau)$ and $\mathcal F_\tau(\mathcal E_j(\tau^0))=\mathcal E_j(\tau)$. Indeed, in the coordinate $t$ (with $\Psi$ extended by reflection across a compact part of $\mathcal J$) the field is angular, so its flow preserves each circle $|t|=r$. Over the supports of the $\chi_j$, the circles with $r$ slightly above $1$ lie in $U$ ($\Psi$, extended by reflection across $\mathcal J$, maps them into $U$), the arcs of $\T$ go to arcs of $\partial U$, and the circle $|t|=\varepsilon_1$ is preserved. As the flow is the identity off a fixed compact set, $\mathcal F_\tau$ maps $U$ onto $U$. On the set where $\chi_j=1$, the flow is the rotation $t\mapsto e^{i\gamma_j}t$, with $\gamma_j:=\hat\tau_j(\tau)-\hat\tau_j(\tau^0)$, as long as $|\gamma_j|$ is less than the margin of that set around the closed sector $j$. So it maps the closed sector $j$ for $\tau^0$ onto the one for $\tau$, and so $\mathcal C_j$, $\mathcal O_j$ and $\mathcal E_j$ onto those for $\tau$, and $\Omega(\tau^0)$ onto $\Omega(\tau)$. The supports of the $\chi_j$ depend on $\tau^0$ only, and they stay at a positive distance from $0$, so $\mathcal F_\tau$ is the identity on a fixed neighbourhood of $0$. As the field is $\sum_j\gamma_j\mathcal W_j$, with fixed smooth fields $\mathcal W_j$ of compact support, and $\gamma_j\to0$ as $\tau\to\tau^0$ (since $\hat\tau_j$ depends analytically on $\tau_j$), each point moves by at most $\sup|\sum_j\gamma_j\mathcal W_j|$, so $\mathcal F_\tau\to\mathrm{id}$ uniformly as $\tau\to\tau^0$. So the Jordan curves $\partial\Omega(\tau)=\mathcal F_\tau(\partial\Omega(\tau^0))$ converge uniformly to $\partial\Omega(\tau^0)$, and by Rad\'o's theorem \cite{Rado} $Z_\tau\to Z_{\tau^0}$ uniformly on $\overline\D$. Put $\hat{\mathcal F}_\tau:=Z_\tau^{-1}\circ\mathcal F_\tau\circ Z_{\tau^0}$, a homeomorphism of $\overline\D$. Since $Z_{\tau^0}\circ\hat{\mathcal F}_\tau-Z_{\tau^0}=(\mathcal F_\tau-\mathrm{id})\circ Z_{\tau^0}+(Z_{\tau^0}-Z_\tau)\circ\hat{\mathcal F}_\tau$, and both terms tend to $0$ uniformly, $Z_{\tau^0}\circ\hat{\mathcal F}_\tau\to Z_{\tau^0}$ uniformly; as $Z_{\tau^0}^{-1}$ is uniformly continuous on $\overline{\Omega(\tau^0)}$, $\hat{\mathcal F}_\tau\to\mathrm{id}$ uniformly on $\overline\D$. Hence $\hat\vartheta$ is continuous at $\tau^0$, because $Z_\tau^{-1}(\mathcal E_j(\tau))=\hat{\mathcal F}_\tau\bigl(Z_{\tau^0}^{-1}(\mathcal E_j(\tau^0))\bigr)$.
+
+\emph{Brouwer.} By (g), the continuous map $\tau\mapsto\tau-\bigl(\hat\vartheta(\tau)-(\vartheta_1,\dots,\vartheta_n)\bigr)$, with $\hat\vartheta:=(\hat\vartheta_1,\dots,\hat \vartheta_n)$, maps the cube into itself. By Brouwer's fixed point theorem it has a fixed point, and there $\hat\vartheta(\tau)=(\vartheta_1,\dots,\vartheta_n)$.
+\end{proof}
+
+We fix this $\tau$, the domain $\Omega:=\Omega(\tau)$ and its Riemann map $Z:=Z_\tau$, and we let $\lambda_*>0$ be such that $Z$ maps the arcs of $\T$ of half-width $\lambda_*$ about the points $e^{i\vartheta_j}$ into the ends $\mathcal E_j$. The number $\lambda_*$ depends on $n$ and $\lambda$, but not on $H$.
+
+\subsection{Proof of Theorem~\ref{x:sf-thm}}\label{x:sf-sub-proof}
+
+The choices are made in the order $U,\varepsilon$; $\Upsilon,\tau_\infty,z_1,\varepsilon_1,z_{\max}$; $R$; $n,\vartheta_*$; $\lambda,\tau,\Omega,\lambda_*$; $H$. Fix $\tau_\infty$, $\Upsilon$, $z_1$, $\varepsilon_1$ and $z_{\max}$ as in Section~\ref{x:sf-sub-channels}. Take
+\[
+R:=2+\frac{2z_{\max}}{d_U} .
+\]
+Take $n$ so large that $\Xi_n\ge12$ and that Lemma~\ref{x:sf-radius} gives $r_{\mathcal S}\le1+\varepsilon$; both hold for all $H$. Put $\vartheta_*:=\tau_\infty-\Delta_n/2$. Then choose $\lambda$, $\tau$, $\Omega$, $Z$ and $\lambda_*$ as in Section~\ref{x:sf-sub-position}. Last, choose $H$, an odd multiple of $\pi$ with $H\ge2\Xi_n^2$, so large that Lemma~\ref{x:sf-surface}(c) applies, that $e^{-\sqrt H/2}\le\varepsilon$, and that $\zeta(\mathcal B_j)$ lies within $\lambda_*$ of $e^{i\vartheta_j}$ for every $j$; the last is possible by Lemma~\ref{x:sf-ends}, since $\zeta(\mathcal B_j)$ is centred at $e^{i\vartheta_j}$ and has length $2\pi\varpi_{\mathcal S}(o,\mathcal B_j)$.
+
+Let $f_{\mathcal S}$ be as in Section~\ref{x:sf-sub-formula} and $f:=f_{\mathcal S}/f_{\mathcal S}'(0)$, so that $f(0)=0$ and $f'(0)=1$. Let $t\in\T$ and $z=Z(t)\in\partial\Omega$. By \eqref{x:sf-eq-formula},
+\[
+\Bigl|\frac{f(z)}{z}\Bigr|=\frac{r_\Omega}{r_{\mathcal S}}\cdot\frac{|\tilde p(\zeta^{-1}(t))|}{|Z(t)|},\qquad r_\Omega\ge G'(0),\quad r_{\mathcal S}\le1+\varepsilon,
+\]
+by Lemma~\ref{x:sf-channels} and the choice of $n$. There are two cases.
+\begin{itemize}
+\item If $\zeta^{-1}(t)\in\mathcal B_j$ for some $j$, then $|\tilde p|\ge1-\varepsilon$ by Lemma~\ref{x:sf-surface}(c), and $z\in\mathcal E_j$ by the choice of $H$, so that $|z|\le d_U(1+\varepsilon)$ by Lemma~\ref{x:sf-channels}. Hence
+\[
+\Bigl|\frac{f(z)}{z}\Bigr|\ \ge\ \frac{G'(0)(1-\varepsilon)}{(1+\varepsilon)\,d_U(1+\varepsilon)}\ =\ \frac{G'(0)}{d_U}\,\frac{1-\varepsilon}{(1+\varepsilon)^2}.
+\]
+\item For every other $t$, the point $\zeta^{-1}(t)$ lies on a top or an exit, so $|\tilde p|\ge R-1$, and $|z|\le z_{\max}$. Hence, by the choice of $R$,
+\[
+\Bigl|\frac{f(z)}{z}\Bigr|\ \ge\ \frac{G'(0)(R-1)}{(1+\varepsilon)\,z_{\max}}\ \ge\ \frac{G'(0)}{d_U} .
+\]
+\end{itemize}
+As for continuity on the closure, $Z$ is continuous on $\overline\D$ by Carath\'eodory's theorem \cite{Caratheodory}, since $\partial\Omega$ is a Jordan curve. This theorem is for plane domains, and $\mathcal S$ is not one; but $\zeta$ also extends to a homeomorphism of the closures, as follows. Each point $b_*$ of $\partial\mathcal S$ has a neighbourhood $\mathcal N_*$ in $\mathcal S$ which, in the chart $\tilde p$ or $u$, is a plane Jordan domain; we take it so small that $o\notin\overline{\mathcal N_*}$. Its boundary is a crosscut of $\mathcal S$ together with an open arc of $\partial\mathcal S$ through $b_*$: one analytic arc, two arcs meeting at the corner of an exit and an end, or two arcs joining tangentially where a top meets an exit. Let $\varphi_*\colon\D\to\mathcal N_*$ be a Riemann map; by Carath\'eodory's theorem it extends to a homeomorphism of the closures. Let $\mathcal I_*$ be the open arc of $\T$ that $\varphi_*$ maps onto that open arc of $\partial\mathcal S$. The map $g_*:=\zeta\circ\varphi_*$ is univalent and bounded. As $\zeta\colon\mathcal S\to\D$ is proper, $|g_*(t)|\to1$ as $t$ tends to $\mathcal I_*$. So $\log|g_*|$ is harmonic near $\mathcal I_*$ with boundary values $0$ there, and by the reflection principle $g_*$ extends holomorphically across $\mathcal I_*$, with $g_*(\mathcal I_*)\subset\T$. The extension is univalent near $\mathcal I_*$, since the reflected values lie outside the closed disc. Hence $\zeta=g_*\circ\varphi_*^{-1}$ extends continuously to that arc of $\partial\mathcal S$, as a local homeomorphism into $\T$. These local extensions give a continuous map of $\mathcal S\cup\partial\mathcal S$ onto $\overline\D$ that maps $\partial\mathcal S$ onto $\T$ by a local homeomorphism of degree $1$: a curve in $\mathcal S$ near $\partial\mathcal S$ maps to a curve that winds once round $0$. Since $\zeta$ is already a bijection of $\mathcal S$ onto $\D$, and a local homeomorphism of degree $1$ of a circle onto a circle is a homeomorphism, this map is a homeomorphism. Hence $\tilde p\circ\zeta^{-1}$ is continuous on $\overline\D$, and $f$ is continuous on $\overline\Omega$. Finally $f'\ne0$ in $\Omega$. This proves Theorem~\ref{x:sf-thm}. \qed
+
+\begin{remark}[Background]\label{x:sf-rem-background}
+The surface $\mathcal S$, a disc with logarithmic ends glued along radial slits, is of a type studied by Volkovyskii \cite[\S\S45 and~75]{Volkovyskii}; see \cite[Section~3]{Eremenko}. For modern forms of Carath\'eodory's kernel theorem for Riemann surfaces see \cite{BiswasPerezMarco,EremenkoMerenkov}; Volkovyskii \cite[p.~375]{Volkovyskii1948} notes that conformal radii can grow without bound even when the kernel is hyperbolic, which is why $R$ is fixed before $n$ in Lemma~\ref{x:sf-radius}.
+\end{remark}
+
+\section{Discussion}\label{sec:discussion}
+
+Theorem~\ref{thm:main} settles the exact value $K^*=4$, closing the interval $1.1559<K^*\le4$ that remained after \cite{Goel1159,Smale1981}. We end with three questions.
+
+\emph{How fast does $K(d)$ tend to $4$?} From above, $K(d)\le4^{(d-2)/(d-1)}$ \cite{BeardonMindaNg} and $K(d)<4-2.263/\sqrt d$ for $d\ge8$ \cite{Crane2007}. From below, Theorem~\ref{thm:main} gives only the limit: our proof is not effective. In a subsequent paper \cite{GoelRate}, we establish explicit upper and lower bounds on the rate at which $K(d)$ approaches~$4$.
+
+\emph{Which is the least degree $d$ with $K(d)>1-1/d$?} In its full strength, Smale's conjecture is $K(d)=1-1/d$; this holds for $d\le4$ \cite[Section~1]{Crane2007}, and $K(d)>1$ for every $d\ge29{,}984$ \cite[Section~1 and Theorem~A.1]{AdamczewskiColbrook}. So this degree lies between $5$ and $29{,}984$.
+
+\emph{Blaschke products.} In the notation of Jatar and Ng, $M=B$ \cite[Theorem~1.2]{JatarNg}, where $B$ is the supremum of constants $B_d$, $d\ge1$, defined with Blaschke products of degree at most $d$; they prove $B_1<\sqrt{7/5}$ and $B_d<4-529(\log 2)^2/(576\,d^2)$ \cite[Theorem~1.3]{JatarNg}. By Theorem~\ref{thm:main}, $B=4$, so $B_1<B$. This answers two of the three questions that \cite[Section~9]{JatarNg} calls open: whether $B_1=B$, and whether $M=4$. The third, whether $B_d$ is strictly increasing in $d$, remains.
+
+\section*{Acknowledgments}
+The author thanks Alexandre Eremenko for helpful remarks on the references.
+
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author takes full responsibility for the paper.
+
+\appendix
+\section{The numbers $K(d)$ do not decrease}\label{app:monotone}
+
+We prove in full the fact, sketched in the introduction, that $K(d+1)\ge K(d)$ for every $d\ge2$ \cite{Crane2006}.
+
+Dividing a polynomial $p$ by $p'(0)$ changes neither its degree, nor its critical points, nor $S(p)$. So we may take
+$p'(0)=1$, and then $S(p)=\min_{p'(c)=0}|p(c)/c|$.
+
+\begin{proposition}\label{prop:monotone}
+For every $d\ge2$ we have $K(d+1)\ge K(d)$. Hence $K^*=\lim_{d\to\infty}K(d)$.
+\end{proposition}
+
+\begin{proof}
+Fix a polynomial $p(z)=\sum_{k=1}^{d}a_kz^k$ with complex coefficients, of degree exactly $d$, with $a_1=p'(0)=1$ and
+$a_d\neq0$, and for $\varepsilon>0$ put $p_\varepsilon:=p+\varepsilon z^{d+1}$. Then $p_\varepsilon$ has degree exactly
+$d+1$, because its top coefficient is $\varepsilon\neq0$; also $p_\varepsilon(0)=0$ and $p_\varepsilon'(0)=1$, and
+$p_\varepsilon'=p'+(d+1)\varepsilon z^d$ has degree $d$. Put $p_1(z):=p(z)/z
+=\sum_{k=1}^{d}a_kz^{k-1}$, a polynomial.
+
+\emph{Step 1: the critical points near those of $p$.} All $d-1$ zeros of $p'$, counted with multiplicity, are nonzero,
+because $p'(0)=1$. Fix $\varrho>0$ larger than the modulus of every zero of $p'$. On $|z|\le \varrho$ we have $|p_\varepsilon'(z)-p'(z)|=(d+1)\varepsilon|z|^d\le
+(d+1)\varepsilon \varrho^d$. Fix $r_1>0$ so small that the closed discs of radius $r_1$ about the zeros of $p'$ lie in $\{|z|<\varrho\}$. The closed
+disc $\{|z|\le \varrho\}$ minus the open discs of radius $r_1$ about the zeros of $p'$ is compact, it contains the circle
+$|z|=\varrho$, and $p'$ has no zero on it; so the minimum $\nu_1$ of $|p'|$ on it is positive. Let $0<\varepsilon<\nu_1/((d+1)\varrho^d)$. By Rouch\'e's theorem on the circle $|z|=\varrho$, the
+polynomial $p_\varepsilon'$ has exactly $d-1$ zeros in $\{|z|<\varrho\}$, counted with multiplicity; and $p_\varepsilon'$ has no
+zero on that compact set. Hence every zero $c$ of $p_\varepsilon'$ in $\{|z|<\varrho\}$ satisfies $|c-c_0|<r_1$ for some zero $c_0$
+of $p'$. With
+$\nu_2:=\max_{|z|\le \varrho}|p_1'(z)|$ we get
+\[
+\Bigl|\frac{p_\varepsilon(c)}{c}\Bigr|=|p_1(c)+\varepsilon c^d|\ \ge\ |p_1(c_0)|-\nu_2r_1-\varepsilon \varrho^d
+\ \ge\ S(p)-\nu_2r_1-\varepsilon \varrho^d .
+\]
+
+\emph{Step 2: the escaping critical point.} Since $p_\varepsilon'$ has degree $d$ and, by Step 1, exactly $d-1$ of its zeros
+lie in $\{|z|<\varrho\}$, exactly one zero, $c_\varepsilon$, lies in $\{|z|>\varrho\}$, and it is simple. Then
+$|c_\varepsilon|\to\infty$ as $\varepsilon\to0^+$. Otherwise there are $\varepsilon_m\to0^+$ with $c_{\varepsilon_m}\to c^*$
+for some finite $c^*$ with $|c^*|\ge \varrho$. Since $p_\varepsilon'\to p'$ uniformly on compact sets, $p'(c^*)=0$, which
+contradicts $|c^*|\ge\varrho$.
+
+From $p_\varepsilon'(c_\varepsilon)=0$ we get $\varepsilon c_\varepsilon=-p'(c_\varepsilon)/((d+1)c_\varepsilon^{d-1})$.
+Since $p'(c)/c^{d-1}=da_d+\sum_{k=1}^{d-1}ka_kc^{k-d}\to da_d$ as $|c|\to\infty$, we get
+$\varepsilon c_\varepsilon\to-da_d/(d+1)$. Next,
+\[
+\frac{p_\varepsilon(c)}{c}=c^{d-1}(a_d+\varepsilon c)+p_2(c),\qquad p_2(c):=\sum_{k=1}^{d-1}a_kc^{k-1},
+\]
+where $p_2$ does not depend on $\varepsilon$ and satisfies $|p_2(c)|\le \nu_3|c|^{d-2}$ for $|c|\ge1$, with
+$\nu_3:=\sum_{k=1}^{d-1}|a_k|$. Hence, once $|c_\varepsilon|\ge1$,
+\[
+\Bigl|\frac{p_\varepsilon(c_\varepsilon)}{c_\varepsilon}\Bigr|\ \ge\ |c_\varepsilon|^{d-2}\bigl(|c_\varepsilon|\,
+|a_d+\varepsilon c_\varepsilon|-\nu_3\bigr).
+\]
+Here $|c_\varepsilon|\to\infty$, $|a_d+\varepsilon c_\varepsilon|\to|a_d|/(d+1)>0$, and $d-2\ge0$, so the right side tends
+to $+\infty$.
+
+\emph{Step 3: conclusion.} For $0<\varepsilon<\nu_1/((d+1)\varrho^d)$, the critical points of $p_\varepsilon$ are the $d-1$ zeros
+of $p_\varepsilon'$ in $\{|z|<\varrho\}$ and $c_\varepsilon$. By Step 1, each of the first ones has
+$|p_\varepsilon(c)/c|\ge S(p)-\nu_2r_1-\varepsilon \varrho^d$. By Step 2, $|p_\varepsilon(c_\varepsilon)/c_\varepsilon|\to+\infty$.
+Hence $\liminf_{\varepsilon\to0^+}S(p_\varepsilon)\ge S(p)-\nu_2r_1$ for every small $r_1>0$, that is,
+$\liminf_{\varepsilon\to0^+}S(p_\varepsilon)\ge S(p)$. Since $p_\varepsilon$ has degree exactly $d+1$,
+$p_\varepsilon(0)=0$ and $p_\varepsilon'(0)=1$, we have $K(d+1)\ge S(p_\varepsilon)$ for every $\varepsilon>0$, and so
+$K(d+1)\ge\liminf_{\varepsilon\to0^+}S(p_\varepsilon)\ge S(p)$. Taking the supremum over $p$ gives $K(d+1)\ge K(d)$.
+
+A nondecreasing sequence in $[0,+\infty]$ converges to its supremum, so $K^*=\lim_dK(d)$.
+\end{proof}
+
+\section{A rate for the conformal radius}\label{app:rate}
+
+This appendix gives a quantitative form of Lemma~\ref{x:sf-radius}, with the notation of Section~\ref{sec:surface}. It is not used elsewhere in the paper, and the symbols with a h\'a\v{c}ek are local to it. For fixed $R$ it shows that $\log r_{\mathcal S}$ is at most an absolute constant times $\Delta_n\log\log(1/\Delta_n)$, for all large $n$. Below, $\check C_1$, $\check C_2$, $\check C_3$ are numbers that depend on $\Delta_n$ and $\Xi_n$ and are bounded absolutely for $\Delta_n\le0.01$ and $\Xi_n\ge12$.
+
+\begin{proposition}[A rate in $n$]\label{x:sf-rate}
+If $\Delta_n\le0.01$ and $\Xi_n\ge12$, then
+\[
+\log r_{\mathcal S}\ \le\ \Delta_n\Bigl(6+\frac2\pi\log\Xi_n\Bigr),
+\]
+uniformly in $H$.
+\end{proposition}
+
+\begin{proof}
+\emph{Thomson's principle.} Let $\check r>0$ be small, and let $\check O$ be the component of $\{|\tilde p|\le \check r\}$ that contains $o$; the small discs around the other zeros of $\tilde p$ are not removed. Let $\varpi_0$ be the harmonic function on $\mathcal S\setminus \check O$ with $\varpi_0=1$ on $\partial \check O$ and $\varpi_0=0$ on $\partial\mathcal S$. Write $\|\cdot\|$ for the $L^2$ norm of a vector field, so that $\|\nabla\varpi_0\|^2$ is the Dirichlet energy of $\varpi_0$. The extremal distance between $\partial \check O$ and $\partial\mathcal S$ in $\mathcal S\setminus \check O$ is $1/\|\nabla\varpi_0\|^2$, and it equals $(2\pi)^{-1}\log(r_{\mathcal S}/\check r)+o(1)$ as $\check r\to0$. If $\mathcal V$ is a divergence-free vector field on $\mathcal S\setminus \check O$ with unit flux out through $\partial \check O$, all of which leaves through $\partial\mathcal S$, then
+\[
+1=\Bigl|\int\mathcal V\cdot\nabla\varpi_0\Bigr|\ \le\ \|\mathcal V\|\,\|\nabla\varpi_0\| ,
+\]
+and so $\|\mathcal V\|^2$ is at least this extremal distance \cite[Chapter~II]{Thomson}.
+
+\emph{The flow.} We now build such a field $\mathcal V$. It is invariant under the rotation symmetry, so the flux through each period is $1/n=\Delta_n/(2\pi)$. Energy is conformally invariant, so the energy of each piece below may be computed in its own chart.
+
+(i) In $\{|\tilde p|<1-\Delta_n\}$ the field is radial. Its energy there is at most $(2\pi)^{-1}\log(1/\check r)$.
+
+(ii) In the cell $\{1-\Delta_n<|\tilde p|<1,\ |\arg\tilde p-\vartheta_j|<\Delta_n/2\}$, minus the half-disc where $|\tilde q|<\Delta_n/4$, the field carries the flux $1/n$ from the inner arc to the semicircle $|\tilde q|=\Delta_n/4$ inside $\D$, with zero flux through the arcs of the unit circle; so nothing enters the gaps between the slits.
+Rotating the $\tilde p$-plane, we may take $v_j=1$. Take the rays $\tilde p=1-\check s\,e^{i\check\beta}$ from $v_j$, with $|\check\beta|\le\check\beta_0$, from $|\tilde q|=\Delta_n/4$ to the inner circle $|\tilde p|=1-\Delta_n$. The ray $\check\beta$ meets that circle at
+\[
+\check s=\check\rho(\check\beta):=\cos\check\beta-\bigl(\cos^2\check\beta-2\Delta_n+\Delta_n^2\bigr)^{1/2},
+\]
+at the argument $-\check\phi(\check\beta)$, and $\check\beta_0$ is fixed by $\check\phi(\check\beta_0)=\Delta_n/2$. This cone lies in the cell: on its boundary rays $\check\beta=\pm\check\beta_0$, the function $|\tilde p|^2=1-2\check s\cos\check\beta_0+\check s^2$ is convex in $\check s$ and decreasing at the inner end. Let the field be radial about $v_j$, with angular density
+\[
+\check\psi(\check\beta):=\frac1{\Delta_n}\,\check\phi'(\check\beta)
+\]
+(the flux in units of $1/n$). Then the inflow on the inner arc is uniform in $\arg\tilde p$, so it continues step (i) exactly. Nothing crosses the sides $\arg\tilde p=\pm\Delta_n/2$ of the cell or the unit circle, and the field leaves through the part $|\check\beta|\le\check\beta_0$ of the semicircle $|\tilde q|=\Delta_n/4$. Its energy is $\check C_1/n^2$, with
+\[
+\check C_1=\check C_1(\Delta_n):=\int\check\psi^2\log\frac{4\check\rho}{\Delta_n}\,d\check\beta .
+\]
+In the flux coordinate $\check w:=\check\phi/\Delta_n\in[-\tfrac12,\tfrac12]$, elementary trigonometry in the triangle with vertices $0$, $v_j$ and $(1-\Delta_n)e^{-i\check\phi}$ gives $\tan\check\beta=\check N/\check D$ exactly, with
+\[
+\check N:=\frac{\sin(\Delta_n\check w)}{\Delta_n},\qquad \check D:=\frac1{1-\Delta_n}+\frac2{\Delta_n}\sin^2\frac{\Delta_n\check w}2 .
+\]
+Differentiating,
+\[
+\frac{d\check\beta}{d\check w}=\frac{\cos(\Delta_n\check w)/(1-\Delta_n)-(2/\Delta_n)\sin^2(\Delta_n\check w/2)}{\check N^2+\check D^2},
+\]
+and the numerator is at least $\bigl(1-(\Delta_n\check w)^2/2\bigr)(1+\Delta_n)-\Delta_n\check w^2/2\ge1$. As $\check\psi=d\check w/d\check\beta$, this gives $\check\psi\le\check N^2+\check D^2$. By the law of sines, $\check\rho=\sin\check\phi/\sin(\check\beta+\check\phi)\le\sin\check\phi/\sin\check\beta=\Delta_n(\check N^2+\check D^2)^{1/2}$, as $\check\beta+\check\phi<\pi/2$. Hence $\check\psi\le\check N^2+\check D^2\le1+\check w^2+2.285\,\Delta_n$ and $\check\rho/\Delta_n\le(\check N^2+\check D^2)^{1/2}$. So, since $\check\psi^2\,d\check\beta=\check\psi\,d\check w$,
+\[
+\check C_1(\Delta_n)\ \le\ \int_{-1/2}^{1/2}\check B\,\Bigl(\log4+\frac12\log\check B\Bigr)\,d\check w,\qquad \check B:=1.02285+\check w^2,
+\]
+and this is at most $1.60$ for every $\Delta_n\le0.01$.
+
+(iii) In $\mathcal T_j$ we use the chart $\check\nu$ in the upper half-plane given by
+\[
+u=i\pi+2\bigl(\check\nu\sqrt{\check\nu^2-1}-\operatorname{arccosh}\check\nu\bigr),\qquad \frac{du}{d\check\nu}=4\sqrt{\check\nu^2-1}.
+\]
+This is the Schwarz--Christoffel map of the upper half-plane onto $\mathcal P$: the interval $(-1,1)$ goes to the window, the rays $\check\nu>1$ and $\check\nu<-1$ to the edges, and $\check\nu=\pm1$ to the corners $u=\pm i\pi$, where $\mathcal P$ has the angle $3\pi/2$; and $u$ is about $2\check\nu^2$ at infinity. In this chart the window and the edges lie on one line, so the field can be written down explicitly. The semicircle of (ii) is the part of the window with $|\operatorname{Im}u|<\arccos(\Delta_n/8)$, because on $|\tilde q|=\Delta_n/4$ we have $|\tilde p|^2=1-(\Delta_n/2)\cos(\operatorname{Im}u)+\Delta_n^2/16$. In the chart it is a fixed interval of $(-1,1)$ as $\Delta_n\to0$.
+
+\emph{Matching at $|\tilde q|=\Delta_n/4$.} There $\operatorname{Re}u=0$ and $\operatorname{Im}u=\check\beta$. So the outflow of (ii) crosses the window at $\operatorname{Im}u=\check\beta$ with density $\check\psi(\check\beta)$, on $|\operatorname{Im}u|\le\check\beta_0$; here $\check\beta_0<\arctan(1/2)<0.46365<\pi/2$. In the chart $\check\nu$, put $\check\nu=\sin\check\sigma$ on the window; then $\operatorname{Im}u=2\check\sigma+\sin2\check\sigma$. The flux enters through the interval $(-\check a,\check a)$, with $\check a\le0.1162$.
+
+\emph{The field in (iii).} In the coordinate $\check\zeta:=\log\check\nu=\check\xi+i\check\eta$, each half of the flux, $1/(2n)$, runs in a channel of height $\check h:=\pi/8$ along $\check\eta=0$ (resp.\ $\check\eta=\pi$) to $\check\xi=\log2$. In the channel along $\check\eta=0$, let $\check\mu(\check\xi)$ be the inflow per unit $\check\xi$ and $\check F(\check\xi)$ its integral, and take, in the coordinates $(\check\xi,\check\eta)$,
+\[
+\mathcal V:=\Bigl(\frac{\check F(\check\xi)}{\check h},\ \check\mu(\check\xi)\Bigl(1-\frac{\check\eta}{\check h}\Bigr)\Bigr);
+\]
+in the channel along $\check\eta=\pi$ the field is the mirror image, with $\pi-\check\eta$ in place of $\check\eta$. Then $\operatorname{div}\mathcal V=0$. The normal flux is zero on the channel tops, on the real axis outside $(-\check a,\check a)$, and on the edges. So the field takes exactly the outflow of (ii), and it leaves through the two arcs $\{|\check\nu|=2,\ 0<\arg\check\nu<\pi/8\}$ and $\{|\check\nu|=2,\ 7\pi/8<\arg\check\nu<\pi\}$ with uniform angular density, which is exactly the inflow that the radial field of (iv) assumes. (The channels are the sectors $\{|\check\nu|<2,\ 0<\arg\check\nu<\pi/8\}$ and $\{|\check\nu|<2,\ 7\pi/8<\arg\check\nu<\pi\}$; on them $|u|\le11.84<\Xi_n$, so they lie in $\mathcal T_j$.) The energy of each channel is
+\[
+\int\Bigl(\frac{\check F^2}{\check h}+\frac{\check\mu^2\,\check h}3\Bigr)\,d\check\xi ,
+\]
+so the energy in (iii) is $\check C_2/n^2$ with $\check C_2\le4.34$. Indeed, for $\check\xi<\log\check a$ we have $\check F\le\check K_F\,e^{\check\xi}$ with $\check K_F:=4.373$, and $\check\mu\le\check K_\mu\,e^{\check\xi}$ with $\check K_\mu:=5.0914$. These follow from $\check\psi\le1.27285$, from $\check w\le1.01136\tan(\operatorname{Im}u)$, from the bound of $\tan$ by $1.0785$ times the identity on $[0,0.46365]$, from $\operatorname{Im}u\le4\check\sigma$, from $d(\operatorname{Im}u)/d\check\nu=4\cos\check\sigma\le4$, and from $\arcsin\check\nu\le1.00227\,\check\nu$ on $[0,0.1162]$. For $\check\xi>\log\check a$ we have $\check F=\frac12$ and $\check\mu=0$. So each channel has energy at most
+\[
+\frac{\log(2/\check a)}{4\check h}+\Bigl(\frac{\check K_F^2}{2\check h}+\frac{\check K_\mu^2\,\check h}6\Bigr)\check a^2\ \le\ 1.8180+0.3516,
+\]
+with $\check a\in[0.11504,0.11618]$ (the first term is largest at the lower end, the second at the upper end). Hence $\check C_2\le2(1.8180+0.3516)=4.3392\le4.34$.
+
+(iv) From these arcs the field runs radially in the two sectors $\{|\check\nu|\ge2,\ 0\le\arg\check\nu\le\pi/8\}$ and $\{|\check\nu|\ge2,\ 7\pi/8\le\arg\check\nu\le\pi\}$, of total angle $\pi/4$, out to the line $\operatorname{Re}u=\Xi_n$. We show that each ray of these sectors meets this line exactly once, and not far out. The second sector is the mirror image of the first, so we consider the first. For $|\check\nu|\ge2$ write $\sqrt{\check\nu^2-1}=\check\nu\sqrt{1-\check\nu^{-2}}$. Then
+\[
+\bigl|\arg\sqrt{1-\check\nu^{-2}}\bigr|\le\tfrac12\arcsin\tfrac14<0.13,\qquad \frac{\sqrt3}2\le\bigl|\sqrt{1-\check\nu^{-2}}\bigr|\le\frac{\sqrt5}2 .
+\]
+So along each ray, as a function of $|\check\nu|$,
+\[
+\frac{\partial\operatorname{Re}u}{\partial|\check\nu|}=4|\check\nu|\operatorname{Re}\bigl(e^{2i\arg\check\nu}\sqrt{1-\check\nu^{-2}}\bigr)\ \ge\ 4|\check\nu|\,\frac{\sqrt3}2\cos\Bigl(\frac\pi4+0.13\Bigr)\ \ge\ 2|\check\nu| .
+\]
+Hence $\operatorname{Re}u(\check\nu)\ge\operatorname{Re}u(2e^{i\arg\check\nu})+|\check\nu|^2-4$, and $\operatorname{Re}u$ is strictly increasing along each ray. At $\check\nu=2$ we have $u=i\pi+2(2\sqrt3-\operatorname{arccosh}2)$, whose real part is $2(2\sqrt3-\operatorname{arccosh}2)=4.29\ldots$, and on the circle $|\check\nu|=2$ the derivative of $u$ with respect to $\arg\check\nu$ has modulus at most $8\sqrt5$. So over the angle $\pi/8$ the real part of $u$ on this circle stays in $(-3,\,11.4)$. Therefore each ray meets $\operatorname{Re}u=\Xi_n$ exactly once, at a point with $|\check\nu|^2\le\Xi_n+7$. Since $\bigl|du/d|\check\nu|\bigr|\le2\sqrt5\,|\check\nu|$, at that point
+\[
+|u|\ \le\ \pi+4.3+7.1+2.24\,|\check\nu|^2\ \le\ 6\,\Xi_n .
+\]
+As $H\ge2\Xi_n^2\ge24\,\Xi_n$, the flow stops before $|u|=H$; so $\mathcal V$ does not depend on $H$. The energy in the two sectors is at most
+\[
+\Bigl(\frac{1/n}{\pi/4}\Bigr)^2\,\frac\pi4\,\log\frac{\sqrt{\Xi_n+7}}2\ \le\ \frac2\pi\,\frac{\log\Xi_n}{n^2}+\frac{\check C_3}{n^2},
+\]
+with $\check C_3:=\frac2\pi\log\frac{1+7/\Xi_n}4$, which is negative for $\Xi_n\ge12$.
+
+\emph{The sum.} The pieces (i)--(iv) are explicit fields whose normal fluxes match exactly across the curves they share, so Thomson's principle applies to the assembled field $\mathcal V$. Adding the $n$ periods,
+\[
+2\pi\Bigl(\|\mathcal V\|^2-\frac1{2\pi}\log\frac1{\check r}\Bigr)\ \le\ 2\pi n\cdot\frac1{n^2}\Bigl(\check C_1+\check C_2+\check C_3+\frac2\pi\log\Xi_n\Bigr)\ \le\ \Delta_n\Bigl(6+\frac2\pi\log\Xi_n\Bigr),
+\]
+since $2\pi n/n^2=\Delta_n$, and since $\check C_1+\check C_2+\check C_3\le6$ for $\Delta_n\le0.01$, as $\check C_1\le1.60$, $\check C_2\le4.34$ and $\check C_3<0$. As $\|\mathcal V\|^2\ge(2\pi)^{-1}\log(r_{\mathcal S}/\check r)+o(1)$, letting $\check r\to0$ proves the proposition.
+\end{proof}
+
+\emph{The numerical constants.} We justify the numerical constants used above, for $\Delta_n\le0.01$. In (ii): $|\check N|\le|\check w|$, and $\check D\le1/(1-\Delta_n)+\Delta_n\check w^2/2\le1+1.1352\,\Delta_n$, so $\check D^2\le1+2.2833\,\Delta_n$; this gives $2.285$, and $1.27285=1+1/4+0.01\cdot2.285$. The bound for the numerator in (ii) follows from $\cos(\Delta_n\check w)\ge1-(\Delta_n\check w)^2/2$, $1/(1-\Delta_n)\ge1+\Delta_n$ and $|\sin(\Delta_n\check w/2)|\le\Delta_n|\check w|/2$; with $|\check w|\le1/2$ it gives at least $1+\frac78\Delta_n-(1+\Delta_n)\Delta_n^2/8\ge1$. Since $\log\check B\le\check B-1$, the integral for $\check C_1$ is at most $\log4\int\check B+\frac12\int\check B(\check B-1)=1.53350+0.06151\le1.60$. In (iii): $\check N\ge\check w(1-\Delta_n^2/24)$ for $0\le\check w\le1/2$, so $\tan\check\beta=\check N/\check D$ gives $\check w\le1.01136\tan\check\beta$. At $\check w=1/2$ it gives $\tan\check\beta_0\ge0.494385$, so $\check\beta_0$ lies in $[0.459145,\arctan(1/2)]$. The functions $\tan$ and $\arcsin$, divided by the identity, and $\check\sigma\mapsto2\check\sigma+\sin2\check\sigma$ increase. So $1.0785$ and $1.00227$ bound $\tan$ divided by the identity at $0.46365$ and $\arcsin$ divided by the identity at $0.1162$. Also, $2\check\sigma+\sin2\check\sigma=0.459143$ at $\check\sigma=\arcsin0.11504$ and $=0.463672$ at $\check\sigma=\arcsin0.11618$, so $\check a$ lies in $[0.11504,0.11618]$. Then $\check K_F=4\cdot1.01136\cdot1.0785\cdot1.00227=4.3729\ldots$, rounded up, and $\check K_\mu=4\cdot1.27285$.
+
+\begin{thebibliography}{99}\def\UrlBreaks{\do\/}\def\UrlBigBreaks{}\def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\:}
+\bibitem{LeanMVP} T.~Adamczewski, Smale's mean value conjecture ($K = 1$): disproof, GitHub repository, 2026, \url{https://github.com/tadamcz/mean-value-problem}
+\bibitem{AdamczewskiColbrook} T.~Adamczewski and M.~J.~Colbrook, From boundary geometry to counterexamples in Smale's mean value problem, arXiv:2610.36158v1, 2026.
+\bibitem{BeardonMindaNg} A.~F.~Beardon, D.~Minda and T.~W.~Ng, Smale's mean value conjecture and the hyperbolic metric, \emph{Math. Ann.} \textbf{322} (2002), 623--632.
+\bibitem{BiswasPerezMarco} K.~Biswas and R.~P\'erez-Marco, Log-Riemann surfaces, Carath\'eodory convergence and Euler's formula, in \emph{Geometry, Groups and Dynamics}, Contemp. Math. \textbf{639}, Amer. Math. Soc., Providence, RI, 2015, 197--203; arXiv:1011.0535.
+\bibitem{Brouwer} L.~E.~J.~Brouwer, \"Uber Abbildung von Mannigfaltigkeiten, \emph{Math. Ann.} \textbf{71} (1912), 97--115.
+\bibitem{Caratheodory1912} C.~Carath\'eodory, Untersuchungen \"uber die konformen Abbildungen von festen und ver\"anderlichen Gebieten, \emph{Math. Ann.} \textbf{72} (1912), 107--144.
+\bibitem{Caratheodory} C.~Carath\'eodory, \"Uber die gegenseitige Beziehung der R\"ander bei der konformen Abbildung des Inneren einer Jordanschen Kurve auf einen Kreis, \emph{Math. Ann.} \textbf{73} (1913), 305--320.
+\bibitem{Carleman} T.~Carleman, Sur les fonctions inverses des fonctions enti\`eres d'ordre fini, \emph{Ark. Mat. Astron. Fys.} \textbf{15} (1921), no.~10, 7~pp.
+\bibitem{Crane2006} E.~Crane, Extremal polynomials in Smale's mean value conjecture, \emph{Comput. Methods Funct. Theory} \textbf{6} (2006), no.~1, 145--163.
+\bibitem{Crane2007} E.~Crane, A bound for Smale's mean value conjecture for complex polynomials, \emph{Bull. Lond. Math. Soc.} \textbf{39} (2007), no.~5, 781--791.
+\bibitem{EremenkoMerenkov} A.~Eremenko and S.~Merenkov, Carath\'eodory convergence and the conformal type problem, \emph{Ann. Fenn. Math.} \textbf{50} (2025), no.~2, 563--575; arXiv:2412.05995, 2024.
+\bibitem{Eremenko} A.~Eremenko, Topics in geometric theory of meromorphic functions, \emph{Banach Center Publ.} \textbf{131} (2026), 57--83; arXiv:2110.07669, 2021.
+\bibitem{GGTW2025} B.~Georgiev, J.~G\'omez-Serrano, T.~Tao and A.~Z.~Wagner, Mathematical exploration and discovery at scale, arXiv:2511.02864v3, 2025.
+\bibitem{Gshort} D.~Goel, Smale's mean value constant (1981) equals 4, 2026, Hexagon \url{https://hexagonmath.org/2611.00282} and Zenodo \url{https://doi.org/10.5281/zenodo.24069884} with Palomar entry \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1}
+\bibitem{Goel1159} D.~Goel, Smale's mean value constant (1981) exceeds 1.1559, 2026, Hexagon \url{https://hexagonmath.org/2611.00258} and Zenodo \url{https://doi.org/10.5281/zenodo.23731800}
+\bibitem{GoelRate} D.~Goel, How fast Smale's mean value constants (1981) approach 4, 2026, Hexagon \url{https://hexagonmath.org/2611.01216} and Zenodo \url{https://doi.org/10.5281/zenodo.24288566} with Palomar entry \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-29-000013&version=1}
+\bibitem{Hilbert} D.~Hilbert, \"Uber die Entwickelung einer beliebigen analytischen Function einer Variabeln in eine unendliche nach ganzen rationalen Functionen fortschreitende Reihe, \emph{G\"ottinger Nachrichten} (1897), 63--70.
+\bibitem{Hurwitz} A.~Hurwitz, Ueber die Nullstellen der Bessel'schen Function, \emph{Math. Ann.} \textbf{33} (1889), 246--266.
+\bibitem{JatarNg} A.~Jatar and T.~W.~Ng, Smale's mean value constant and admissible univalent Blaschke pairs, arXiv:2610.21472v2, 2026.
+\bibitem{Montel} P.~Montel, Sur les familles de fonctions analytiques qui admettent des valeurs exceptionnelles dans un domaine, \emph{Ann. Sci. \'Ecole Norm. Sup. (3)} \textbf{29} (1912), 487--535.
+\bibitem{NagyTotik} B.~Nagy and V.~Totik, Sharpening of Hilbert's lemniscate theorem, \emph{J. Anal. Math.} \textbf{96} (2005), 191--223.
+\bibitem{Thomson} G.~P\'olya and G.~Szeg\H{o}, \emph{Isoperimetric Inequalities in Mathematical Physics}, Ann. of Math. Studies \textbf{27}, Princeton Univ. Press, Princeton, NJ, 1951.
+\bibitem{Pommerenke} Ch.~Pommerenke, \emph{Boundary Behaviour of Conformal Maps}, Grundlehren Math. Wiss. \textbf{299}, Springer-Verlag, Berlin, 1992.
+\bibitem{Rado} T.~Rad\'o, Sur la repr\'esentation conforme de domaines variables, \emph{Acta Sci. Math. (Szeged)} \textbf{1} (1923), 180--186.
+\bibitem{Ransford} T.~Ransford, \emph{Potential Theory in the Complex Plane}, London Math. Soc. Student Texts \textbf{28}, Cambridge Univ. Press, Cambridge, 1995.
+\bibitem{Smale1981} S.~Smale, The fundamental theorem of algebra and complexity theory, \emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{4} (1981), 1--36.
+\bibitem{Smale1998} S.~Smale, Mathematical problems for the next century, second version, August~7, 1998, \url{https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf}
+\bibitem{Smale2000} S.~Smale, Mathematical problems for the next century, in \emph{Mathematics: Frontiers and Perspectives} (V.~Arnold, M.~Atiyah, P.~Lax and B.~Mazur, eds.), Amer. Math. Soc., Providence, RI, 2000, 271--294.
+\bibitem{Volkovyskii1948} L.~I.~Volkovyskii, Convergent sequences of Riemann surfaces (in Russian), \emph{Mat. Sb. (N.S.)} \textbf{23(65)} (1948), no.~3, 361--382.
+\bibitem{Volkovyskii} L.~I.~Volkovyskii, Investigation of the type problem for a simply connected Riemann surface (in Russian), \emph{Trudy Mat. Inst. Steklov.} \textbf{34} (1950), 172~pp.
+\end{thebibliography}
+
+\end{document}
