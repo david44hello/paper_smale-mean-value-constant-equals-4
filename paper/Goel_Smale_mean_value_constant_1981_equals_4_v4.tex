@@ -25,18 +25,30 @@
 \title{Smale's mean value constant (1981) equals 4}
 \author{Dave Goel}
 \gdef\fnone{\raggedright Expanded version, with further results~\cite{Gexp}: \url{https://hexagonmath.org/2611.00283}\spacefactor=3000 }
-\gdef\fntwo{\raggedright Theorem~\ref{thm:main} is proved in Lean~4 from Lean's three standard axioms alone, checked with \texttt{lake~comparator} using nanoda, and registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1} with Lean source: \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean}\spacefactor=3000 }
 
+\usepackage{enumitem}
+\usepackage{xurl}
+\urlstyle{same}
 \begin{document}
 
-\maketitle\footnotetext[1]{\fnone}\footnotetext[2]{\fntwo}
+\maketitle
+\thispagestyle{empty}
+\footnotetext[1]{\raggedright Public chronology (all times UTC; \href{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-06} --- First public release on Hexagon \href{https://hexagonmath.org/2611.00282}{2611.00282}; Zenodo v2.50 registered \textbf{2026-11-10, 12:55 UTC} (\href{https://doi.org/10.5281/zenodo.24069885}{doi:10.5281/zenodo.24069885}, latest at \href{https://doi.org/10.5281/zenodo.24069884}{doi:10.5281/zenodo.24069884}).
+\item \textbf{2026-12-07, 20:46 UTC} --- v3.20 (Zenodo \href{https://doi.org/10.5281/zenodo.24952696}{doi:10.5281/zenodo.24952696}; Lean~4 formalization on tag \texttt{v3.10}, registry snapshot on tag \texttt{v2.71}).
+\item \textbf{2026-12-20, 17:09 UTC} --- v4 (this version; Zenodo draft reserved; front-page wording standardized, mathematics and formalization unchanged): Zenodo \href{https://doi.org/10.5281/zenodo.25458095}{doi:10.5281/zenodo.25458095} and GitHub \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v4}
+\end{itemize}}
+\footnotetext[2]{\fnone}
+\footnotetext[3]{\raggedright These results are verified in Lean 4 using only Lean's three standard axioms, checked with lake comparator using nanoda 0.4.32, and registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1} for the limit and supremum in Theorem~1.1. Lean source: \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean} Details: All three compared and Palomar-registered declarations (on tag \texttt{v3.10}, registry snapshot \texttt{v2.71}) prove both conclusions of Theorem~1.1 unconditionally from Lean's three standard axioms alone with zero custom axioms, and the strict inequality $K(d) < 4$ at every finite degree is proved in the supporting Lean library (outside the three registered targets). Historical comparisons, the separate rate paper, and the expanded companion~\cite{Gexp} lie outside this Lean formalization.\spacefactor=3000 }
+\setcounter{footnote}{3}
 
 \begin{center}
-\footnotesize First version: November 6, 2026. This version (3.20): December 7, 2026.
+\footnotesize \href{https://hexagonmath.org/2611.00282}{First version: November 6, 2026.}\footnotemark[1]\quad This version: December 20, 2026.
 \end{center}
 
 \begin{abstract}
-For a complex polynomial $p$ of degree $d\ge 2$ with $p(0)=0$ and $p'(0)\ne 0$, let $S(p)$ be the minimum of $|p(c)/(c\,p'(0))|$ over the critical points $c$ of $p$, and let $K(d)$ be the supremum of $S(p)$ over all such $p$ of degree $d$. In 1981 Smale proved that $K(d)\le 4$ for every $d$, and asked whether $4$ can be replaced by $1$. We prove that Smale's mean value constant $\sup_dK(d)$ equals $4$ and that $K(d)\to4$ as $d\to\infty$, combining a reduction due to Jatar and Ng with an explicit construction. Each $K(d)$ is known to be below $4$, so the supremum is not attained.\footnotemark[1] The main result is verified in Lean.\footnotemark[2]
+For a complex polynomial $p$ of degree $d\ge 2$ with $p(0)=0$ and $p'(0)\ne 0$, let $S(p)$ be the minimum of $|p(c)/(c\,p'(0))|$ over the critical points $c$ of $p$, and let $K(d)$ be the supremum of $S(p)$ over all such $p$ of degree $d$. In 1981 Smale proved that $K(d)\le 4$ for every $d$, and asked whether $4$ can be replaced by $1$. We prove that Smale's mean value constant $\sup_dK(d)$ equals $4$ and that $K(d)\to4$ as $d\to\infty$, combining a reduction due to Jatar and Ng with an explicit construction. Each $K(d)$ is known to be below $4$, so the supremum is not attained.\footnotemark[2] These results are verified in Lean.\footnotemark[3]
 \end{abstract}
 
 \section{Introduction}
