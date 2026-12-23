@@ -3,18 +3,23 @@
 [![Paperlane Lean: builds](https://pragyaangaur.dev/Paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.svg)](https://pragyaangaur.dev/Paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.html)
 
 **Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Short edition version:** v4 (December 20, 2026; front-page Lean verification wording and chronology standardized, mathematics and Lean 4 formalization unchanged)  
+**Short edition version:** v5  
 **Lean 4 formalization & Palomar registration:** [`PALOMAR-2026-11-12-000015` (version 1)](https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1) (tagged snapshot: [`v3.10/lean`](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean))  
 **Cryptographic timestamp proofs:** [timestamps](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/main/timestamps)
 
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean (checked with `lake comparator` using `nanoda` 0.4.32; registered on Palomar at https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1 ). All 3 checked statements (Theorem 1.1 as printed, and its two conclusions for polynomials with derivative 1 at the origin) are proved unconditionally using only Lean's three standard axioms.
+
 ## Papers
 
-- **Short edition (v4, December 20, 2026) — *Smale's mean value constant (1981) equals 4* (12 pages):**
-  - PDF: [`paper/Goel_Smale_mean_value_constant_1981_equals_4_v4.pdf`](paper/Goel_Smale_mean_value_constant_1981_equals_4_v4.pdf)
-  - Standalone LaTeX source: [`paper/Goel_Smale_mean_value_constant_1981_equals_4_v4.tex`](paper/Goel_Smale_mean_value_constant_1981_equals_4_v4.tex)
+- **Short edition (v5) — *Smale's mean value constant (1981) equals 4* (12 pages):**
+  - PDF: [`paper/Goel_Smale_mean_value_constant_1981_equals_4_v5.pdf`](paper/Goel_Smale_mean_value_constant_1981_equals_4_v5.pdf)
+  - Standalone LaTeX source: [`paper/Goel_Smale_mean_value_constant_1981_equals_4_v5.tex`](paper/Goel_Smale_mean_value_constant_1981_equals_4_v5.tex)
   - Hexagon Math: https://hexagonmath.org/2611.00282
   - Zenodo (all versions): https://doi.org/10.5281/zenodo.24069884
-  - Zenodo (v4): https://doi.org/10.5281/zenodo.25458095
+  - Zenodo (v5): https://doi.org/10.5281/zenodo.25548473
+  - MathPreprints: https://mathpreprints.org/REAYE.NMDCV
 - **Expanded edition (v3.20, December 7, 2026) — *Expanded Version of "Smale's mean value constant (1981) equals 4"* (40 pages):**
   - PDF: [`paper/goel_smale_mean_value_constant_equals_4_expanded.pdf`](paper/goel_smale_mean_value_constant_equals_4_expanded.pdf)
   - Standalone LaTeX source: [`paper/goel_smale_mean_value_constant_equals_4_expanded.tex`](paper/goel_smale_mean_value_constant_equals_4_expanded.tex)
@@ -23,7 +28,7 @@
 
 ## What is in this repository
 
-- [paper/](paper/) — version v4 short (12 pages) and version v3.20 expanded (40 pages) PDF manuscripts and standalone LaTeX sources.
+- [paper/](paper/) — version v5 short (12 pages) and version v3.20 expanded (40 pages) PDF manuscripts and standalone LaTeX sources.
 - [lean/](lean/) (tagged snapshot: [`v3.10/lean`](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean)) — the Lean 4 proof that Smale's mean value constant equals 4. Click it to see the proof, what it takes as given, and how to check it.
 - `SHA256SUMS` — SHA-256 checksums for the tracked repository files.
 
@@ -37,7 +42,7 @@
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v4`** — [`timestamps/v4/TIMESTAMP_PROOF.md`](timestamps/v4/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v4/SHA256SUMS.txt`](timestamps/v4/SHA256SUMS.txt) (36 files: PDF, source archive, lean/) | RFC 3161 (DigiCert): `2026-12-20 17:38:13 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #980959** (`2026-12-20 17:44:32 UTC`)
+- **`v4`** — [`timestamps/v4/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/blob/main/timestamps/v4/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v4/SHA256SUMS.txt`](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/blob/main/timestamps/v4/SHA256SUMS.txt) (36 files: PDF, source archive, lean/) | RFC 3161 (DigiCert): `2026-12-20 17:38:13 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #980959** (`2026-12-20 17:44:32 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
