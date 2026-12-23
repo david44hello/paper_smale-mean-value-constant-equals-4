@@ -20,15 +20,18 @@ Lean 4 source: https://github.com/david44hello/paper_smale-mean-value-constant-e
   - Zenodo (all versions): https://doi.org/10.5281/zenodo.24069884
   - Zenodo (v5): https://doi.org/10.5281/zenodo.25548473
   - MathPreprints: https://mathpreprints.org/REAYE.NMDCV
-- **Expanded edition (v3.20, December 7, 2026) — *Expanded Version of "Smale's mean value constant (1981) equals 4"* (40 pages):**
-  - PDF: [`paper/goel_smale_mean_value_constant_equals_4_expanded.pdf`](paper/goel_smale_mean_value_constant_equals_4_expanded.pdf)
-  - Standalone LaTeX source: [`paper/goel_smale_mean_value_constant_equals_4_expanded.tex`](paper/goel_smale_mean_value_constant_equals_4_expanded.tex)
+- **Expanded version (v4) — *Expanded Version of "Smale's mean value constant (1981) equals 4"* (40 pages):**
+  - PDF: [`paper/expanded/Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.pdf`](paper/expanded/Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.pdf)
+  - Standalone LaTeX source: [`paper/expanded/Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.tex`](paper/expanded/Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.tex)
   - Hexagon Math: https://hexagonmath.org/2611.00283
   - Zenodo (all versions): https://doi.org/10.5281/zenodo.24069916
+  - Zenodo (v4): https://doi.org/10.5281/zenodo.25550280
+  - Permanent record: https://mathpreprints.org/QQHWR.VBZBJ
 
 ## What is in this repository
 
-- [paper/](paper/) — version v5 short (12 pages) and version v3.20 expanded (40 pages) PDF manuscripts and standalone LaTeX sources.
+- [paper/](paper/) — version v5 short (12 pages) PDF manuscript and standalone LaTeX source.
+- `paper/expanded/` — Expanded version (v4, 40 pages): `Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.pdf` and its LaTeX source `Goel_Expanded_Version_Smale_mean_value_constant_1981_equals_4_v4.tex`. The Lean statements cover its Theorem 1.1.
 - [lean/](lean/) (tagged snapshot: [`v3.10/lean`](https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean)) — the Lean 4 proof that Smale's mean value constant equals 4. Click it to see the proof, what it takes as given, and how to check it.
 - `SHA256SUMS` — SHA-256 checksums for the tracked repository files.
 

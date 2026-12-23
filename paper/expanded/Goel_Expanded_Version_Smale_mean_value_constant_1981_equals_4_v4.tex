@@ -8,6 +8,7 @@
 \definecolor{ruledNow}{RGB}{194,44,40}
 \definecolor{holdsK}{RGB}{32,215,72}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\usepackage{enumitem}
 \hypersetup{pdftitle={Expanded Version of "Smale's mean value constant (1981) equals 4"},pdfauthor={Dave Goel}}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -24,16 +25,29 @@
 
 \title{Expanded Version of ``Smale's mean value constant (1981) equals 4''}
 \author{Dave Goel}
-\gdef\fnone{\raggedright Theorem~\ref{thm:main} is proved in Lean~4 from Lean's three standard axioms alone, checked with \texttt{lake~comparator} using nanoda, and registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1} with Lean source: \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean}\spacefactor=3000 }
 \skip\footins=7pt plus 11pt minus 3pt
 
 \begin{document}
 
-\maketitle\footnotetext[1]{\fnone}
+\maketitle
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-11-10, 12:54 UTC} --- v2.50: \href{https://doi.org/10.5281/zenodo.24069917}{doi:10.5281/zenodo.24069917} (latest \href{https://doi.org/10.5281/zenodo.24069916}{24069916})
+\item \textbf{2026-11-10, 14:49 UTC} --- v2.60: \href{https://doi.org/10.5281/zenodo.24112687}{doi:10.5281/zenodo.24112687}
+\item \textbf{2026-11-10, 14:56 UTC} --- v2.70: \href{https://doi.org/10.5281/zenodo.24112825}{doi:10.5281/zenodo.24112825}
+\item \textbf{2026-11-10, 22:53 UTC} --- v2.80: \href{https://doi.org/10.5281/zenodo.24121186}{doi:10.5281/zenodo.24121186}
+\item \textbf{2026-11-11, 12:53 UTC} --- v2.90: \href{https://doi.org/10.5281/zenodo.24136369}{doi:10.5281/zenodo.24136369}
+\item \textbf{2026-11-24, 05:10 UTC} --- v3.00: \href{https://doi.org/10.5281/zenodo.24488222}{doi:10.5281/zenodo.24488222}
+\item \textbf{2026-11-25, 21:46 UTC} --- v3.10: \href{https://doi.org/10.5281/zenodo.24544108}{doi:10.5281/zenodo.24544108}
+\item \textbf{2026-12-07, 20:45 UTC} --- v3.20: \href{https://doi.org/10.5281/zenodo.24952693}{doi:10.5281/zenodo.24952693} $\cdot$ \href{https://hexagonmath.org/2611.00283}{Hexagon 2611.00283}
+\item \textbf{2026-12-23, 03:07 UTC} --- v4: \href{https://doi.org/10.5281/zenodo.25550280}{doi:10.5281/zenodo.25550280} $\cdot$ \href{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/expanded-v4}{GitHub v4}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_smale-mean-value-constant-equals-4/tree/v3.10/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; registered on Palomar at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-11-12-000015&version=1} ). All 3 checked statements (Theorem~1.1 as printed, and its two conclusions for polynomials with derivative $1$ at the origin) are proved unconditionally using only Lean's three standard axioms. Apart from Proposition~A.1, which the same Lean files also prove, the three further proofs, Theorems~1.2, 8.10, and~9.1, Corollary~1.3, Propositions~2.1, 3.2, 4.1, 7.6, 8.7, 9.2, and~B.1, and all numbered lemmas are not formalized as stated.}
+\setcounter{footnote}{2}
 \vspace{-10pt}
 
 \begin{center}
-\footnotesize First version: November 6, 2026. This version (3.20): December 7, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.24069917}{November 6, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/QQHWR.VBZBJ}{mathpreprints.org/QQHWR.VBZBJ}
 \end{center}
 
 \begin{center}
@@ -43,7 +57,7 @@
 
 \begin{abstract}
 For a complex polynomial $p$ of degree $d\ge 2$ with $p(0)=0$ and $p'(0)\ne 0$, let $S(p)$ be the minimum of $|p(c)/(c\,p'(0))|$ over the critical points $c$ of $p$, and let $K(d)$ be the supremum of $S(p)$ over all such $p$ of degree $d$. In 1981 Smale proved that $K(d)\le 4$ for every $d$, and asked whether $4$ can be replaced by $1$. We prove that Smale's mean value constant $\sup_dK(d)$ equals $4$ and that $K(d)\to4$ as $d\to\infty$, combining a reduction due to Jatar and Ng with an explicit construction. Each $K(d)$ is known to be below $4$, so the supremum is not attained.
-We give three further proofs: by a variant of the main construction in which part of the boundary of an auxiliary domain is a level curve of an entire function; by a Riemann map onto a domain with thin hairs; and by a Riemann surface whose conformal radius at its base point is near~$1$. We also include a complete proof of the known fact that $K(d)$ does not decrease. The main result is verified in Lean.\footnotemark[1]\par\vspace{-3pt}
+We give three further proofs: by a variant of the main construction in which part of the boundary of an auxiliary domain is a level curve of an entire function; by a Riemann map onto a domain with thin hairs; and by a Riemann surface whose conformal radius at its base point is near~$1$. We also include a complete proof of the known fact that $K(d)$ does not decrease.\footnotemark[2]
 \end{abstract}
 
 \section{Introduction}
@@ -1363,7 +1377,7 @@ Theorem~\ref{thm:main} settles the exact value $K^*=4$, closing the interval $1.
 \section*{Acknowledgments}
 The author thanks Alexandre Eremenko for helpful remarks on the references.
 
-This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author takes full responsibility for the paper.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \appendix
 \section{The numbers $K(d)$ do not decrease}\label{app:monotone}
