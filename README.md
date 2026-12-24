@@ -1,6 +1,6 @@
 # Smale's mean value constant (1981) equals 4
 
-[![Paperlane Lean: builds](https://pragyaangaur.dev/Paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.svg)](https://pragyaangaur.dev/Paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.html)
+[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.svg)](https://pragyaangaur.dev/paperlane/lean/david44hello/paper_smale-mean-value-constant-equals-4.html)
 
 **Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Short edition version:** v5  
